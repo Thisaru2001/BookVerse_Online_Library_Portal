@@ -6,6 +6,7 @@ import com.bookverse.beans.ReservationBean;
 import com.bookverse.dao.TransactionManager;
 import com.bookverse.exception.BusinessRuleException;
 import com.bookverse.exception.NotFoundException;
+import com.bookverse.exception.ValidationException;
 import com.bookverse.model.BorrowingStatus;
 import com.bookverse.model.ReservationStatus;
 import com.bookverse.model.UserRole;
@@ -22,6 +23,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Loans, returns and overdue fines. */
@@ -37,12 +39,13 @@ public final class BorrowingService {
     private final TransactionManager transactions;
     private final Clock clock;
     private final int loanDays;
+    private final int maxLoanDays;
     private final BigDecimal dailyFine;
 
     BorrowingService(BorrowingRepository borrowings, BookRepository books,
                      ReservationRepository reservations, MemberRepository members,
                      AccessControl access, TransactionManager transactions, Clock clock,
-                     int loanDays, BigDecimal dailyFine) {
+                     int loanDays, int maxLoanDays, BigDecimal dailyFine) {
         this.borrowings = borrowings;
         this.books = books;
         this.reservations = reservations;
@@ -51,15 +54,35 @@ public final class BorrowingService {
         this.transactions = transactions;
         this.clock = clock;
         this.loanDays = loanDays;
+        this.maxLoanDays = maxLoanDays;
         this.dailyFine = dailyFine;
+    }
+
+    /** Returns the due date of a loan that starts today and has the usual length. */
+    public LocalDate usualDueDate() {
+        return today().plusDays(loanDays);
+    }
+
+    public LocalDate latestDueDate() {
+        return today().plusDays(maxLoanDays);
+    }
+
+    /** Lends a copy until the usual due date. */
+    public BorrowingBean borrowBook(MemberBean actor, int memberId, int bookId) {
+        return borrowBook(actor, memberId, bookId, usualDueDate());
     }
 
     /**
      * Lends a copy to a member. A copy held for the member's approved reservation is used if
      * there is one. Any active reservation of the member for this book is completed.
      */
-    public BorrowingBean borrowBook(MemberBean actor, int memberId, int bookId) {
+    public BorrowingBean borrowBook(MemberBean actor, int memberId, int bookId,
+                                    LocalDate dueDate) {
         access.requireSelfOrAdmin(actor, memberId);
+        if (!dueDate.isAfter(today()) || dueDate.isAfter(latestDueDate())) {
+            throw new ValidationException(Map.of("dueDate",
+                    "must be between tomorrow and " + latestDueDate()));
+        }
         return transactions.inTransaction(() -> {
             members.findById(memberId).filter(MemberBean::isActive)
                     .filter(member -> UserRole.MEMBER.name().equals(member.getRole()))
@@ -85,7 +108,7 @@ public final class BorrowingService {
             borrowing.setMemberId(memberId);
             borrowing.setBookId(bookId);
             borrowing.setBorrowDate(today());
-            borrowing.setDueDate(today().plusDays(loanDays));
+            borrowing.setDueDate(dueDate);
             borrowings.save(borrowing);
             LOG.info("Borrowing {} created", borrowing.getId());
             return borrowing;

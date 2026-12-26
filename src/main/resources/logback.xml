@@ -2,7 +2,8 @@
 <configuration>
     <!-- In Tomcat, write next to its own logs; outside a container, use target/logs -->
     <property name="LOG_DIR" value="${catalina.base:-target}/logs"/>
-    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"/>
+    <!-- requestId: set by LoggingFilter. kvp: the key-value pairs of an entry -->
+    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:--}] %logger{36} - %msg %kvp%n"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>

@@ -120,6 +120,7 @@
             <jsp:body>
                 <p>Both ways end at the same page, which shows what arrived.</p>
                 <form class="actions" method="post" action="<c:url value='/admin/jsp-demo'/>">
+                    <t:csrf/>
                     <a class="button button--secondary" href="<c:url value='/admin/jsp-demo?example=forward'/>">Try the forward</a>
                     <button class="button button--secondary" name="action" value="redirect">Try the redirect</button>
                 </form>

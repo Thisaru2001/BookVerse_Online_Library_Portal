@@ -60,7 +60,7 @@ class SiteCrawlerWebTest {
         member.post("/reservations", "action", "create", "bookId", "5");
         String memberId = admin.get("/admin/borrowings")
                 .find("<option value=\"(\\d+)\">Test Member \\(" + email);
-        admin.post("/admin/borrowings", "action", "borrow", "memberId", memberId, "bookId", "6");
+        admin.post("/admin/borrowings", "action", "borrow", "dueDate", Browser.dueDate(), "memberId", memberId, "bookId", "6");
 
         assertVisited(crawl(admin, "/admin/dashboard"), "/admin/dashboard", "/admin/books",
                 "/admin/categories", "/admin/members", "/admin/reservations",
@@ -138,6 +138,8 @@ class SiteCrawlerWebTest {
                 assertTrue(target.startsWith(CONTEXT)
                         && FORM_TARGETS.contains(target.substring(CONTEXT.length())),
                         path + " has a form for " + target);
+                assertEquals(form.contains("method=\"post\""), form.contains("name=\"csrfToken\""),
+                        path + " must have a token in post forms only: " + form);
                 assertTrue(form.contains("<button"), path + " has a form without a button");
             }
         }

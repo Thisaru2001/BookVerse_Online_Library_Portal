@@ -1,18 +1,19 @@
 package com.bookverse.controller;
 
-import com.bookverse.beans.FlashMessage;
 import com.bookverse.beans.MemberBean;
 import com.bookverse.exception.AccessDeniedException;
 import com.bookverse.exception.BadRequestException;
 import com.bookverse.exception.BusinessRuleException;
 import com.bookverse.exception.NotFoundException;
 import com.bookverse.service.ServiceRegistry;
+import com.bookverse.util.Flash;
 import com.bookverse.util.UserSession;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Map;
@@ -24,7 +25,8 @@ import java.util.Map;
 abstract class BaseController extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
-    private static final String FLASH = "flash";
+
+    private static final Logger LOG = LoggerFactory.getLogger(BaseController.class);
 
     private transient ServiceRegistry services;
 
@@ -47,6 +49,8 @@ abstract class BaseController extends HttpServlet {
         } catch (BadRequestException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
         } catch (AccessDeniedException e) {
+            LOG.atWarn().addKeyValue("path", request.getRequestURI())
+                    .addKeyValue("reason", e.getMessage()).log("Access denied");
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
         } catch (NotFoundException e) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -63,11 +67,7 @@ abstract class BaseController extends HttpServlet {
     /** Forwards to a view below WEB-INF, which browsers cannot request directly. */
     protected static void render(HttpServletRequest request, HttpServletResponse response,
                                  String view) throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute(FLASH) != null) {
-            request.setAttribute(FLASH, session.getAttribute(FLASH));
-            session.removeAttribute(FLASH);
-        }
+        Flash.moveToRequest(request);
         request.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(request, response);
     }
 
@@ -90,7 +90,7 @@ abstract class BaseController extends HttpServlet {
     protected static void redirectWithMessage(HttpServletRequest request,
                                               HttpServletResponse response,
                                               String path, String message) throws IOException {
-        flash(request, message, false);
+        Flash.add(request, message, false);
         redirect(request, response, path);
     }
 
@@ -104,15 +104,11 @@ abstract class BaseController extends HttpServlet {
             throws IOException {
         try {
             operation.run();
-            flash(request, message, false);
+            Flash.add(request, message, false);
         } catch (BusinessRuleException e) {
-            flash(request, e.getMessage(), true);
+            Flash.add(request, e.getMessage(), true);
         }
         redirect(request, response, path);
-    }
-
-    private static void flash(HttpServletRequest request, String message, boolean error) {
-        request.getSession().setAttribute(FLASH, new FlashMessage(message, error));
     }
 
     // ----- Parameters

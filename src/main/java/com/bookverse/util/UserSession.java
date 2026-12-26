@@ -41,6 +41,11 @@ public final class UserSession {
         }
     }
 
+    /** Tells whether the browser sent the id of a session that no longer exists. */
+    public static boolean hasExpired(HttpServletRequest request) {
+        return request.getRequestedSessionId() != null && !request.isRequestedSessionIdValid();
+    }
+
     /** Returns the start page for the user's role. */
     public static String homePathOf(MemberBean user) {
         return UserRole.ADMIN.name().equals(user.getRole()) ? "/admin/dashboard" : "/dashboard";

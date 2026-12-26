@@ -39,6 +39,7 @@ public final class TestPortal implements AutoCloseable {
                 "bookverse.db.url", url,
                 "bookverse.security.bcrypt.cost", "4", // The minimum, to keep tests fast
                 "bookverse.library.loan.days", "14",
+                "bookverse.library.loan.maxDays", "60",
                 "bookverse.library.reservation.holdDays", "3",
                 "bookverse.library.fine.dailyRate", "10.00");
         overrides.forEach(System::setProperty);

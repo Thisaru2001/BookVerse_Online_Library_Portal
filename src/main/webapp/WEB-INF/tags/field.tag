@@ -7,7 +7,8 @@
 <%@ attribute name="hint" description="Short help shown below the label" %>
 <%@ attribute name="maxlength" type="java.lang.Integer" %>
 <%@ attribute name="minlength" type="java.lang.Integer" %>
-<%@ attribute name="min" type="java.lang.Integer" %>
+<%@ attribute name="min" description="Smallest number or earliest date" %>
+<%@ attribute name="max" description="Largest number or latest date" %>
 <%@ attribute name="autocomplete" %>
 <%@ attribute name="matches" description="Id of a field that must have the same value" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
@@ -28,6 +29,7 @@
                    <c:if test="${type == 'email'}">pattern="[^@ ]+@[^@ .]+([.][^@ .]+)+"</c:if>
                    <c:if test="${not empty minlength}">minlength="${minlength}"</c:if>
                    <c:if test="${not empty min}">min="${min}"</c:if>
+                   <c:if test="${not empty max}">max="${max}"</c:if>
                    <c:if test="${not empty autocomplete}">autocomplete="${autocomplete}"</c:if>
                    <c:if test="${not empty matches}">data-matches="${matches}"</c:if>>
         </c:otherwise>

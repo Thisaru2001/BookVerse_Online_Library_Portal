@@ -7,6 +7,7 @@ import com.bookverse.beans.ReservationBean;
 import com.bookverse.exception.AccessDeniedException;
 import com.bookverse.exception.BusinessRuleException;
 import com.bookverse.exception.NotFoundException;
+import com.bookverse.exception.ValidationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -207,6 +209,19 @@ class CirculationTest {
         BorrowingBean stored = borrowings.getBorrowingsByMember(nimal, nimal.getId()).get(0);
         assertEquals(new BigDecimal("30.00"), stored.getFineAmount());
         assertEquals(new BigDecimal("30.00"), borrowings.calculateFine(stored));
+    }
+
+    @Test
+    void dueDateMustBeInThePermittedPeriod() {
+        LocalDate latest = borrowings.latestDueDate();
+        for (LocalDate invalid : List.of(latest.minusDays(60), latest.minusDays(61),
+                latest.plusDays(1))) {
+            ValidationException error = assertThrows(ValidationException.class,
+                    () -> borrowings.borrowBook(admin, nimal.getId(), bookId, invalid));
+            assertEquals(Set.of("dueDate"), error.getErrors().keySet());
+        }
+        assertEquals(latest,
+                borrowings.borrowBook(admin, nimal.getId(), bookId, latest).getDueDate());
     }
 
     @Test

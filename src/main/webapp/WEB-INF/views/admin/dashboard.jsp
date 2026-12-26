@@ -51,6 +51,7 @@
                             <c:choose>
                                 <c:when test="${booksById[reservation.bookId].available}">
                                     <form method="post" action="<c:url value='/admin/reservations'/>">
+                                        <t:csrf/>
                                         <input type="hidden" name="reservationId" value="${reservation.id}">
                                         <button class="button button--small" name="action" value="approve">Approve<span class="visually-hidden"> <c:out value="${bookTitle}"/></span></button>
                                     </form>

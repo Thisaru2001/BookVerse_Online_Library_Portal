@@ -175,7 +175,7 @@ class JstlWebTest {
 
         String memberId = admin.get("/admin/borrowings")
                 .find("<option value=\"(\\d+)\">Test Member \\(" + email);
-        admin.post("/admin/borrowings", "action", "borrow", "memberId", memberId,
+        admin.post("/admin/borrowings", "action", "borrow", "dueDate", Browser.dueDate(), "memberId", memberId,
                 "bookId", bookId);
         WebApp.updateDatabase("UPDATE borrowings SET borrow_date = DATEADD(DAY, -10, CURRENT_DATE),"
                 + " due_date = DATEADD(DAY, -3, CURRENT_DATE) WHERE book_id = ?",

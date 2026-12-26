@@ -75,6 +75,8 @@ public class ProfileServlet extends BaseController {
             renderRejected(request, response, VIEW, e.getErrors());
             return;
         }
+        // If somebody had stolen the session id, it is now useless
+        request.changeSessionId();
         redirectWithMessage(request, response, PATH, "Your password was changed.");
     }
 }

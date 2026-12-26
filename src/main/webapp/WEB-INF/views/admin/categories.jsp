@@ -4,6 +4,7 @@
 <t:layout title="Manage categories" sidebar="true">
     <t:pageHeader title="Manage categories"/>
     <form class="card form" method="post" action="<c:url value='/admin/categories'/>" data-validate>
+        <t:csrf/>
         <h2>${isNew ? 'Add a category' : 'Edit category'}</h2>
         <c:if test="${not isNew}"><input type="hidden" name="id" value="${category.id}"></c:if>
         <t:field name="name" label="Name" value="${category.name}" required="true" maxlength="50"/>
@@ -24,6 +25,7 @@
                     <td data-label="Books">${count}</td>
                     <td data-label="Actions">
                         <form class="actions" method="post" action="<c:url value='/admin/categories'/>">
+                            <t:csrf/>
                             <a class="button button--secondary button--small" href="<c:url value='/admin/categories?action=edit&amp;id=${item.id}'/>"><t:icon name="edit"/>Edit<span class="visually-hidden"> <c:out value="${item.name}"/></span></a>
                             <input type="hidden" name="id" value="${item.id}">
                             <button class="button button--danger button--small" name="action" value="delete" ${count > 0 ? 'disabled' : ''}

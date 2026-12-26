@@ -62,6 +62,7 @@ public record ServiceRegistry(
                         config.getInt("library.reservation.holdDays")),
                 new BorrowingService(borrowings, books, reservations, members, access,
                         transactions, clock, config.getInt("library.loan.days"),
+                        config.getInt("library.loan.maxDays"),
                         config.getDecimal("library.fine.dailyRate")),
                 new AnnouncementService(new JdbcAnnouncementRepository(jdbc), access, clock),
                 new StatisticsService(new JdbcStatisticsRepository(jdbc), access, clock));

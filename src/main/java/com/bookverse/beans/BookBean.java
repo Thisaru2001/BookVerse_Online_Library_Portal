@@ -16,6 +16,7 @@ public class BookBean implements Serializable {
 
     /** Oldest plausible year, which mainly catches typing errors. */
     private static final int MIN_PUBLICATION_YEAR = 1000;
+    private static final int MAX_COPIES = 1000;
     private static final Pattern ISBN = Pattern.compile("\\d{9}[\\dXx]|\\d{13}");
     private static final Pattern COVER_IMAGE = Pattern.compile("(https:/)?/[^/\\\\\\s]\\S*");
 
@@ -164,6 +165,8 @@ public class BookBean implements Serializable {
                 publicationYear >= MIN_PUBLICATION_YEAR && publicationYear <= maxYear,
                 "must be between " + MIN_PUBLICATION_YEAR + " and " + maxYear);
         errors.check("totalCopies", totalCopies >= 0, "must not be negative");
+        errors.check("totalCopies", totalCopies <= MAX_COPIES,
+                "must not be more than " + MAX_COPIES);
         errors.check("availableCopies", availableCopies >= 0 && availableCopies <= totalCopies,
                 "must be between 0 and the total number of copies");
         errors.check("available", !available || availableCopies > 0,

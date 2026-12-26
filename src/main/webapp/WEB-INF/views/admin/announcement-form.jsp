@@ -4,6 +4,7 @@
 <t:layout title="${isNew ? 'Write an announcement' : 'Edit announcement'}" sidebar="true">
     <t:pageHeader title="${isNew ? 'Write an announcement' : 'Edit announcement'}"/>
     <form class="card form form--wide" method="post" action="<c:url value='/admin/announcements'/>" data-validate>
+        <t:csrf/>
         <c:if test="${not isNew}"><input type="hidden" name="id" value="${announcement.id}"></c:if>
         <t:field name="title" label="Title" value="${announcement.title}" required="true" maxlength="200"/>
         <t:field name="category" label="Category" type="select" required="true">

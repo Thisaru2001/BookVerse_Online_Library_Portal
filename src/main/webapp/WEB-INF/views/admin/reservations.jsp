@@ -27,6 +27,7 @@
                                 <c:choose>
                                     <c:when test="${status.active}">
                                         <form class="actions" method="post" action="<c:url value='/admin/reservations'/>">
+                                            <t:csrf/>
                                             <input type="hidden" name="reservationId" value="${reservation.id}">
                                             <c:if test="${status.canChangeTo(ReservationStatus.APPROVED)}">
                                                 <button class="button button--small" name="action" value="approve">Approve<span class="visually-hidden"> <c:out value="${title} for ${memberName}"/></span></button>

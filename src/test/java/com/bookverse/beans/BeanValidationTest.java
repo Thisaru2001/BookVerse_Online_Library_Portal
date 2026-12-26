@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -179,8 +180,23 @@ class BeanValidationTest {
         assertInvalid(member.validate());
         member.setPhone("+94 77 123 4567");
         assertInvalid(member.validate());
-        member.setPhone("call me");
-        assertInvalid(member.validate(), "phone");
+        for (String invalid : List.of("call me", "-------", "12345", "1234567890123456")) {
+            member.setPhone(invalid);
+            assertInvalid(member.validate(), "phone");
+        }
+    }
+
+    @Test
+    void checksNameAndCopyCount() {
+        MemberBean member = validMember();
+        member.setFullName("12345");
+        assertInvalid(member.validate(), "fullName");
+        member.setFullName("\u0db1\u0dd2\u0db8\u0dbd\u0dca"); // Any script, here Sinhala
+        assertInvalid(member.validate());
+
+        BookBean book = validBook();
+        book.setTotalCopies(1001);
+        assertInvalid(book.validate(), "totalCopies");
     }
 
     @Test

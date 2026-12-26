@@ -62,6 +62,17 @@ public final class AppConfig {
         }
     }
 
+    /** Returns the value of a mandatory key that must be true or false. */
+    public boolean getBoolean(String key) {
+        String value = get(key);
+        return switch (value) {
+            case "true" -> true;
+            case "false" -> false;
+            default -> throw new ConfigurationException(
+                    "Key " + key + " is not true or false: " + value);
+        };
+    }
+
     /** Returns the value of a mandatory decimal key, exactly as written. */
     public BigDecimal getDecimal(String key) {
         String value = get(key);

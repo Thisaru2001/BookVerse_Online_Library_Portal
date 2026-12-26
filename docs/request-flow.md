@@ -6,7 +6,7 @@ This document shows how a request moves through the application and which classe
 
 | Step | Layer | Responsibility | Must not |
 | --- | --- | --- | --- |
-| 1 | Filter | Logs the request; checks login and role | Contain library rules |
+| 1 | Filter | Logs the request; checks login, role and CSRF token | Contain library rules |
 | 2 | Controller (servlet) | Reads parameters, calls services, selects a view or redirect | Contain rules or SQL |
 | 3 | Service | Library rules, permissions, validation, transactions | Know about HTTP or SQL |
 | 4 | Repository | SQL, conversion between rows and JavaBeans | Contain rules |
@@ -16,9 +16,9 @@ This document shows how a request moves through the application and which classe
 
 A member opens `GET /reservations`.
 
-1. `RequestLoggingFilter` starts timing the request.
-2. `RoleFilter` (declared as `MemberAreaFilter`) reads the user from the session and reloads the account.
-   Visitors are redirected to `/login?next=...`. Other roles get status 403.
+1. `CharacterEncodingFilter`, `LoggingFilter` and `SecurityHeadersFilter` prepare the request and response.
+2. `AuthenticationFilter` reads the user from the session and reloads the account. Visitors are redirected to
+   `/login?next=...`. `AuthorizationFilter` answers other roles with status 403.
 3. `ReservationServlet.doGet` calls `ReservationService.getReservationsByMember`.
 4. The service checks that the user may see these records and calls `ReservationRepository`.
 5. The repository runs a prepared statement and returns a list of `ReservationBean`.
@@ -29,7 +29,7 @@ A member opens `GET /reservations`.
 
 The member presses Reserve, which sends `POST /reservations` with `action=create` and `bookId`.
 
-1. The filters run as above.
+1. The filters run as above. `CsrfFilter` also compares the hidden field `csrfToken` with the session.
 2. `ReservationServlet.doPost` checks that `bookId` is a positive number and calls
    `ReservationService.reserve`. A malformed id gives status 400.
 3. The service opens a transaction, locks the book, checks the rules and saves the reservation. If
@@ -44,6 +44,7 @@ The member presses Reserve, which sends `POST /reservations` with `action=create
 | --- | --- | --- |
 | Malformed id or unknown action | `BadRequestException` | Status 400, error page |
 | Not permitted | `AccessDeniedException` | Status 403, error page |
+| Form without valid CSRF token | None, `CsrfFilter` answers | Status 403, error page; login page if the session has expired |
 | Record does not exist | `NotFoundException` | Status 404, error page |
 | Invalid form field | `ValidationException` | Status 400, form with messages and the entered values |
 | Library rule violated | `BusinessRuleException` | Message on the form or on the next page |
@@ -112,12 +113,4 @@ After a successful POST, each controller redirects to its own route.
 
 ## Security
 
-- **Two checks:** `RoleFilter` protects the routes with the roles configured in `web.xml`, and the services check permissions again.
-- **Current rights:** the account is reloaded on every protected request, so a deactivated member is
-  logged out at once.
-- **Session:** login starts a new session, which prevents session fixation. The cookie is `HttpOnly`
-  and `SameSite=Lax`, so browsers do not send it with forms submitted by other sites. Tomcat also marks
-  it `Secure` when the application runs over HTTPS.
-- **Redirects:** the `next` parameter of the login is followed only if `SafeRedirect` recognizes it as a
-  path inside this application.
-- **Output:** pages write user input with `<c:out>`, which escapes HTML.
+See the section "Security" in the [README](../README.md#security).

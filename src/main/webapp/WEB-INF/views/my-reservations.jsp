@@ -27,6 +27,7 @@
                                 <c:choose>
                                     <c:when test="${status.active}">
                                         <form method="post" action="<c:url value='/reservations'/>">
+                                            <t:csrf/>
                                             <input type="hidden" name="reservationId" value="${reservation.id}">
                                             <button class="button button--secondary button--small" name="action" value="cancel"
                                                     data-confirm="Cancel your reservation of <c:out value='${title}'/>?">Cancel<span class="visually-hidden"> the reservation of <c:out value="${title}"/></span></button>

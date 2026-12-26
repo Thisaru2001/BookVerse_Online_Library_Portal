@@ -37,6 +37,7 @@
                         </c:when>
                         <c:otherwise>
                             <form method="post" action="<c:url value='/reservations'/>">
+                                <t:csrf/>
                                 <input type="hidden" name="bookId" value="${book.id}">
                                 <button class="button" name="action" value="create"><t:icon name="bookmark"/>Reserve</button>
                             </form>

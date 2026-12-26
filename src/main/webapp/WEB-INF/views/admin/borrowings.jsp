@@ -1,22 +1,24 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%-- View of AdminBorrowingServlet. Model: borrowings, booksById, membersById, books, members --%>
+<%-- View of AdminBorrowingServlet. Model: borrowings, booksById, membersById, books, members, usualDueDate, latestDueDate, errors --%>
 <t:layout title="Manage loans" sidebar="true">
     <t:pageHeader title="Manage loans"/>
     <form class="card toolbar" method="post" action="<c:url value='/admin/borrowings'/>" data-validate>
+        <t:csrf/>
         <t:field name="memberId" label="Member" type="select" required="true">
             <option value="">Choose a member</option>
             <c:forEach var="member" items="${members}">
                 <c:if test="${member.active and member.role == UserRole.MEMBER.name()}">
-                    <option value="${member.id}"><c:out value="${member.fullName} (${member.email})"/></option>
+                    <option value="${member.id}"${param.memberId == member.id.toString() ? ' selected' : ''}><c:out value="${member.fullName} (${member.email})"/></option>
                 </c:if>
             </c:forEach>
         </t:field>
         <t:field name="bookId" label="Book" type="select" required="true">
             <option value="">Choose a book</option>
             <c:forEach var="book" items="${books}">
-                <option value="${book.id}"><c:out value="${book.title}"/> (${book.availableCopies} available)</option>
+                <option value="${book.id}"${param.bookId == book.id.toString() ? ' selected' : ''}><c:out value="${book.title}"/> (${book.availableCopies} available)</option>
             </c:forEach>
         </t:field>
+        <t:field name="dueDate" label="Due date" type="date" value="${empty param.dueDate ? usualDueDate : param.dueDate}" max="${latestDueDate}" required="true"/>
         <button class="button" name="action" value="borrow"><t:icon name="plus"/>Lend book</button>
         <p class="field__hint">A copy held for the member's approved reservation is used first, even if no other copy is available.</p>
     </form>
@@ -44,6 +46,7 @@
                                 <c:choose>
                                     <c:when test="${empty borrowing.returnDate}">
                                         <form method="post" action="<c:url value='/admin/borrowings'/>">
+                                            <t:csrf/>
                                             <input type="hidden" name="borrowingId" value="${borrowing.id}">
                                             <button class="button button--small" name="action" value="return"
                                                     data-confirm="Record that <c:out value='${memberName}'/> returned <c:out value='${title}'/>?">Return<span class="visually-hidden"> <c:out value="${title} from ${memberName}"/></span></button>

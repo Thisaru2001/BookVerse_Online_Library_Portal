@@ -4,6 +4,7 @@
     <div class="container narrow section">
         <t:pageHeader title="Create your account"/>
         <form class="card form" method="post" action="<c:url value='/register'/>" data-validate>
+            <t:csrf/>
             <t:field name="fullName" label="Full name" value="${member.fullName}" required="true" maxlength="100" autocomplete="name"/>
             <t:field name="email" label="Email" type="email" value="${member.email}" required="true" maxlength="254" autocomplete="email"/>
             <t:field name="phone" label="Phone" type="tel" value="${member.phone}" autocomplete="tel" maxlength="21"/>

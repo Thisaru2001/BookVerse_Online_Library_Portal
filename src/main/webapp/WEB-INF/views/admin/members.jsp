@@ -18,6 +18,7 @@
                             <c:when test="${member.id == sessionScope.currentUser.id}"><span class="muted">Your own account</span></c:when>
                             <c:otherwise>
                                 <form method="post" action="<c:url value='/admin/members'/>">
+                                    <t:csrf/>
                                     <input type="hidden" name="memberId" value="${member.id}">
                                     <c:choose>
                                         <c:when test="${member.active}">

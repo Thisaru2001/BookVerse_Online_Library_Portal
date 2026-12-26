@@ -102,7 +102,7 @@ class MemberWebTest {
 
         String memberId = admin.get("/admin/borrowings")
                 .find("<option value=\"(\\d+)\">Test Member \\(" + email);
-        admin.post("/admin/borrowings", "action", "borrow", "memberId", memberId,
+        admin.post("/admin/borrowings", "action", "borrow", "dueDate", Browser.dueDate(), "memberId", memberId,
                 "bookId", bookId).assertRedirectsTo("/admin/borrowings");
         String borrowingId = admin.get("/admin/borrowings").find(
                 title + "</td>.*?name=\"borrowingId\" value=\"(\\d+)\"");
@@ -133,7 +133,7 @@ class MemberWebTest {
         Browser member = Browser.newMember(email);
         String memberId = admin.get("/admin/borrowings")
                 .find("<option value=\"(\\d+)\">Test Member \\(" + email);
-        String[] loan = {"action", "borrow", "memberId", memberId, "bookId", bookId};
+        String[] loan = {"action", "borrow", "dueDate", Browser.dueDate(), "memberId", memberId, "bookId", bookId};
         admin.post("/admin/borrowings", loan);
 
         admin.post("/admin/borrowings", loan);

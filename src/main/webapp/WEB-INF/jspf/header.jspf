@@ -21,6 +21,7 @@
                     <t:navLink path="${isAdmin ? '/admin/dashboard' : '/dashboard'}" label="Dashboard"/>
                     <t:navLink path="/profile" label="${user.fullName}" icon="user"/>
                     <form method="post" action="<c:url value='/logout'/>">
+                        <t:csrf/>
                         <button class="button button--on-dark"><t:icon name="log-out"/>Log out</button>
                     </form>
                 </c:otherwise>

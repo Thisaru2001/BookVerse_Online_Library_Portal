@@ -2,8 +2,8 @@ package com.bookverse.filter;
 
 import com.bookverse.beans.MemberBean;
 import com.bookverse.exception.AccessDeniedException;
-import com.bookverse.model.UserRole;
 import com.bookverse.service.ServiceRegistry;
+import com.bookverse.util.Flash;
 import com.bookverse.util.UserSession;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -14,59 +14,43 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
- * Admits only users with one of the roles in the init parameter {@code roles}. Declared in
- * web.xml for the member area, the administration area and the profile page.
+ * Admits only logged-in users with an active account; sends others to the login page. Mapped
+ * in web.xml to the protected routes only, so public pages and assets never pass it.
  */
-public class RoleFilter extends HttpFilter {
+public class AuthenticationFilter extends HttpFilter {
 
     private static final long serialVersionUID = 1L;
-
-    private transient Set<String> admittedRoles;
-
-    @Override
-    public void init() {
-        // Fails at startup if the parameter is missing or misspelt
-        admittedRoles = Arrays.stream(getInitParameter("roles").split(","))
-                .map(name -> UserRole.valueOf(name.strip()).name())
-                .collect(Collectors.toUnmodifiableSet());
-    }
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response,
                             FilterChain chain) throws IOException, ServletException {
-        // Protected pages must not reappear with the Back button after logging out
-        response.setHeader("Cache-Control", "no-store");
-
-        MemberBean user = reload(request);
-        if (user == null) {
-            response.sendRedirect(request.getContextPath() + loginPath(request));
-        } else if (admittedRoles.contains(user.getRole())) {
+        boolean expired = UserSession.hasExpired(request);
+        if (reloadUser(request)) {
             chain.doFilter(request, response);
-        } else {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
         }
+        if (expired) {
+            Flash.add(request, "Your session has expired. Please log in again.", true);
+        }
+        response.sendRedirect(request.getContextPath() + loginPath(request));
     }
 
     /** Reads the user again, so that a deactivation or change of role takes effect at once. */
-    private MemberBean reload(HttpServletRequest request) {
+    private boolean reloadUser(HttpServletRequest request) {
         MemberBean user = UserSession.currentUser(request);
         if (user == null) {
-            return null;
+            return false;
         }
         ServiceRegistry services = (ServiceRegistry)
                 getServletContext().getAttribute(ServiceRegistry.class.getName());
         try {
-            MemberBean current = services.members().getMember(user, user.getId());
-            UserSession.refresh(request, current);
-            return current;
+            UserSession.refresh(request, services.members().getMember(user, user.getId()));
+            return true;
         } catch (AccessDeniedException e) {
             UserSession.logOut(request);
-            return null;
+            return false;
         }
     }
 

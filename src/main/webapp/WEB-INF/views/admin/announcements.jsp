@@ -18,6 +18,7 @@
                             <td data-label="Visibility"><span class="badge ${announcement.active ? 'badge--ok' : 'badge--neutral'}">${announcement.active ? 'Public' : 'Hidden'}</span></td>
                             <td data-label="Actions">
                                 <form class="actions" method="post" action="<c:url value='/admin/announcements'/>">
+                                    <t:csrf/>
                                     <a class="button button--secondary button--small" href="<c:url value='/admin/announcements?action=edit&amp;id=${announcement.id}'/>"><t:icon name="edit"/>Edit<span class="visually-hidden"> <c:out value="${announcement.title}"/></span></a>
                                     <input type="hidden" name="id" value="${announcement.id}">
                                     <button class="button button--danger button--small" name="action" value="delete"

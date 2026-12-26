@@ -99,7 +99,7 @@
                         </li>
                     </c:forEach>
                 </ul>
-                <p class="muted">c:if only decides what is displayed. Access is controlled by RoleFilter and checked again in the services.</p>
+                <p class="muted">c:if only decides what is displayed. Access is controlled by AuthorizationFilter and checked again in the services.</p>
             </jsp:body>
         </t:demoPanel>
 
@@ -178,6 +178,7 @@
 &lt;/c:redirect&gt;</jsp:attribute>
             <jsp:body>
                 <form method="post" action="<c:url value='/admin/jstl-demo'/>">
+                    <t:csrf/>
                     <button class="button button--secondary" name="action" value="redirect">Try the redirect</button>
                 </form>
                 <p class="muted">The welcome page index.jsp uses it to lead to /home. Other redirects are decided in servlets.</p>

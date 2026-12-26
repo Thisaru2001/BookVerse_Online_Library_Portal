@@ -47,6 +47,7 @@ class AppConfigTest {
 
         assertThrows(ConfigurationException.class, () -> config.get("absent"));
         assertThrows(ConfigurationException.class, () -> config.getInt("size"));
+        assertThrows(ConfigurationException.class, () -> config.getBoolean("size"));
         assertThrows(ConfigurationException.class,
                 () -> configOf("path", "${no.such.property}").get("path"));
     }

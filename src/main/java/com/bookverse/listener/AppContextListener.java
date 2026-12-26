@@ -45,6 +45,10 @@ public class AppContextListener implements ServletContextListener {
                 ServiceRegistry.create(config, database, Clock.systemDefaultZone());
 
         ServletContext context = event.getServletContext();
+        if (config.getBoolean("security.https")) {
+            // Without this setting, Tomcat adds the Secure flag to requests over HTTPS only
+            context.getSessionCookieConfig().setSecure(true);
+        }
         context.setAttribute(ServiceRegistry.class.getName(), services);
         // Read by pages as ${applicationScope.applicationInfo}
         context.setAttribute("applicationInfo", applicationInfo(config));

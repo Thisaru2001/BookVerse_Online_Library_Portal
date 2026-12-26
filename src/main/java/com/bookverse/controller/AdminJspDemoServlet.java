@@ -77,13 +77,14 @@ public class AdminJspDemoServlet extends BaseController {
     }
 
     /** The page shows the cookie of the previous visit; the new value arrives with the next. */
-    private static void rememberVisit(HttpServletRequest request, HttpServletResponse response) {
+    private void rememberVisit(HttpServletRequest request, HttpServletResponse response) {
         Cookie cookie = new Cookie(LAST_VISIT_COOKIE,
                 LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
         cookie.setPath(request.getContextPath() + "/admin/jsp-demo");
         cookie.setMaxAge(COOKIE_DAYS * 24 * 60 * 60);
         cookie.setHttpOnly(true);
-        cookie.setSecure(request.isSecure());
+        cookie.setSecure(request.isSecure()
+                || getServletContext().getSessionCookieConfig().isSecure());
         cookie.setAttribute("SameSite", "Lax");
         response.addCookie(cookie);
     }

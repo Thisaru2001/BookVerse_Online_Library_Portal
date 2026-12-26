@@ -4,9 +4,9 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 to 08 are complete** (foundation, model layer, database and services, controllers,
+**Status: Phases 01 to 09 are complete** (foundation, model layer, database and services, controllers,
 user interface, Expression Language and standard actions, JSTL Core tags, custom
-tags).
+tags, security).
 
 ## Technology
 
@@ -57,7 +57,7 @@ commands above work in the built-in terminal.
 ## Architecture
 
 ```text
-Browser -> Filters (logging, role) -> Servlet (controller)
+Browser -> Filters (security, log) -> Servlet (controller)
                                       | calls
                                       v
                                    Service -> Repository -> DAO -> H2
@@ -87,8 +87,8 @@ overdue and expires approved reservations that were not collected.
 | `service` | Business rules, access checks and transaction boundaries |
 | `repository` | Interfaces for storing beans; the SQL is in `repository.jdbc` |
 | `dao` | Connection pool, prepared statements, transactions, database initialization |
-| `filter` | Request logging and role-based access control |
-| `listener` | Application startup and shutdown |
+| `filter` | Encoding, logging, security headers, login, roles and CSRF tokens. See [Security](#security) |
+| `listener` | Application startup and shutdown; CSRF token of new sessions |
 | `tags` | Java handlers of custom tags and EL functions |
 | `util` | Configuration, validation, password hashing, session and redirect helpers |
 | `exception` | Application exceptions |
@@ -153,7 +153,7 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 | --- | --- |
 | `index.jsp` | Welcome page, redirects to `/home` |
 | `assets/` | CSS, JavaScript and images |
-| `WEB-INF/web.xml` | Filter, session, welcome page, error pages, JSP settings, UTF-8 |
+| `WEB-INF/web.xml` | Filters, session, welcome page, error pages, JSP settings, UTF-8 |
 | `WEB-INF/views/` | JSP views and error pages |
 | `WEB-INF/tags/` | Tag files: page layout and reusable components |
 | `WEB-INF/tlds/` | Tag library descriptor of the Java custom tags and functions |
@@ -412,7 +412,7 @@ nothing was found.
 
 Limits that the project keeps:
 
-- JSTL decides what a page displays, never what a user may do. `RoleFilter` and the services check
+- JSTL decides what a page displays, never what a user may do. `AuthorizationFilter` and the services check
   permissions, even if a button is hidden.
 - Library rules stay in the services. For example, the servlet and not the page counts overdue loans.
 - `c:catch` does not replace validation, which happens before a page is shown.
@@ -570,6 +570,102 @@ Books in this category: 2
 With `${1 + 1}` as body, `scriptless` and `JSP` give `2`, while `tagdependent` gives `${1 + 1}`. Java code
 would be possible with `JSP`, but `web.xml` forbids it in the whole application.
 
+## Security
+
+### Filters
+
+The filters are declared in `web.xml`, because only this file guarantees their order.
+
+| Order | Filter | Routes | Task |
+| --- | --- | --- | --- |
+| 1 | `CharacterEncodingFilter` | All | Reads form data as UTF-8, before anything reads a parameter |
+| 2 | `LoggingFilter` | All | Gives the request an id; logs its outcome and unexpected errors |
+| 3 | `SecurityHeadersFilter` | All, and error pages | Adds the security headers |
+| 4 | `AuthenticationFilter` | Member area, `/profile`, `/admin/*` | Sends visitors to the login; reloads the account |
+| 5 | `AuthorizationFilter` | Member area for `MEMBER`, `/admin/*` for `ADMIN` | Status 403 for other roles |
+| 6 | `CsrfFilter` | All | Rejects forms without the token of the session |
+
+`/home`, `/books`, `/announcements`, `/login`, `/register` and `/assets/*` are public. Their GET requests pass
+filters 1, 2, 3 and 6 only, which never ask for a login.
+
+### Accounts and sessions
+
+- **Passwords** are stored as BCrypt hashes with a random salt. They need at least 8 characters and at most 72
+  bytes, the limit of BCrypt. No page, log or session contains a hash.
+- **Failed logins** always show the same message and take the same time, whether the email or the password was
+  wrong.
+- **Session fixation:** login discards the old session and starts a new one.
+- **Stolen sessions:** the id is only in a cookie, never in an address. The cookie is `HttpOnly` and
+  `SameSite=Lax`. Changing the password also changes the session id.
+- **End of a session:** at logout, after 30 minutes without a request (`session-timeout` in `web.xml`), or at once
+  when an administrator deactivates the account.
+
+### Protection against attacks
+
+| Attack | Protection |
+| --- | --- |
+| SQL injection | `JdbcExecutor` runs prepared statements only; user input is always a parameter |
+| Cross-site scripting | `<c:out>` in pages and `Html.escape` in tag handlers. The Content-Security-Policy also blocks scripts that are not files of this site |
+| Cross-site request forgery | Every form with method POST contains `<t:csrf/>`, and `CsrfFilter` checks the token. Every session has its own |
+| Unauthorized access | Filters check login and role, and the services check again. Hidden buttons are only a convenience |
+| Access to records of others | The member comes from the session. Services check the owner of a record before using its id |
+| Open redirects | After login, `SafeRedirect` accepts only paths inside this application |
+| Clickjacking | `frame-ancestors 'none'` and `X-Frame-Options: DENY` |
+
+A new form needs the token directly after its start tag:
+
+```jsp
+<form method="post" action="<c:url value='/reservations'/>">
+    <t:csrf/>
+    ...
+</form>
+```
+
+### Validation
+
+The server checks all input. The checks in the browser only save the user a round trip.
+
+| Form | Rules |
+| --- | --- |
+| Registration | Name with letters, valid and unused email, password length, equal repetition, optional phone with 7 to 15 digits |
+| Book | ISBN with 10 or 13 digits that is not in use, title, author, existing category, year from 1000 to next year, 0 to 1000 copies |
+| Reservation | Existing book with an available copy, no other active reservation of the member for it |
+| Loan | Active member, existing book with an available or held copy, due date from tomorrow to 60 days ahead (`library.loan.maxDays`) |
+
+### HTTPS
+
+`security.https` is `false` by default, so that the portal works with plain HTTP on a local computer. Tomcat then
+marks the session cookie `Secure` only for requests that arrive over HTTPS.
+
+Set it to `true` where the portal is reachable over HTTPS only, for example behind a proxy:
+
+```text
+-Dbookverse.security.https=true
+```
+
+Cookies are then always `Secure`, and `Strict-Transport-Security` tells browsers to use HTTPS for a year. With plain
+HTTP, nobody could log in with this setting.
+
+### Errors and logs
+
+- There are pages for the statuses 400, 403, 404 and 500, and one for all others. They never show exceptions.
+- The page for status 500 shows a reference. Search the log for it to find the request and its stack trace.
+- Log entries have key-value pairs, for example:
+
+```text
+2026-01-15 10:30:00.123 WARN  [3f9a1c2e] com.bookverse.filter.AuthorizationFilter - Access denied userId="2" path="/bookverse/admin/books"
+```
+
+- Failed logins, denied access and rejected forms are logged. Parameters are not, because they contain passwords
+  and personal data.
+
+### Known limits
+
+- Repeated failed logins are logged but not slowed down or blocked.
+- Changing the password does not end sessions that the same user started in other browsers.
+- Registration tells whether an email is already registered, because the form has to explain the problem.
+- The demo accounts have public passwords. Do not use them on a public server.
+
 ## Demo accounts
 
 These accounts are created with a new database, **for local academic testing only**. Never deploy the
@@ -594,7 +690,8 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
 
 - **Database:** stored in `.bookverse` in the user's home directory and created on first start. Only one
   running application can use it at a time. To start afresh, stop the application and delete the folder.
-- **Library rules:** loan period, reservation period and daily fine are the `library.*` settings.
+- **HTTPS:** see [Security](#https).
+- **Library rules:** loan period, longest loan, reservation period and daily fine are the `library.*` settings.
 - **Logs:** written to the console and to `logs/bookverse.log` in the Tomcat directory. With
   `cargo:run` that is `target/cargo/configurations/tomcat10x/logs`.
 
@@ -610,10 +707,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   `JspDemoWebTest` checks the results on the demonstration pages, including that users do not see each
   other's session beans. `JstlWebTest` does the same for the JSTL tags, on the demonstration page and in
   the portal. `CustomTagTest` compiles small pages with every custom tag, including wrong uses that must
-  not compile.
+  not compile. `SecurityWebTest` attacks the application: forged forms, SQL and script injection, expired and
+  stolen sessions, ids of other members. It also checks headers, error pages and the content of the log.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 09
+## Next: Phase 10
 
 Pending its instructions.

@@ -18,7 +18,7 @@
     <link rel="icon" type="image/svg+xml" href="<c:url value='/assets/images/logo.svg'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/main.css'/>">
     <%-- Menus are collapsed only if the script that opens them can run --%>
-    <script>document.documentElement.classList.add("js");</script>
+    <script src="<c:url value='/assets/js/early.js'/>"></script>
     <script src="<c:url value='/assets/js/main.js'/>" defer></script>
 </head>
 <body>

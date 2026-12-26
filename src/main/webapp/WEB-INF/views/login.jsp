@@ -5,6 +5,7 @@
         <t:pageHeader title="Log in"/>
         <bv:libraryWelcome>Members reserve books and follow their loans here.</bv:libraryWelcome>
         <form class="card form" method="post" action="<c:url value='/login'/>" data-validate>
+            <t:csrf/>
             <c:if test="${not empty errors.login}">
                 <p class="alert" role="alert"><t:icon name="alert"/><c:out value="${errors.login}"/></p>
             </c:if>

@@ -28,6 +28,7 @@
                             <td data-label="Copies"><t:bookStatus book="${book}"/></td>
                             <td data-label="Actions">
                                 <form class="actions" method="post" action="<c:url value='/admin/books'/>">
+                                    <t:csrf/>
                                     <a class="button button--secondary button--small" href="<c:url value='/admin/books?action=edit&amp;id=${book.id}'/>"><t:icon name="edit"/>Edit<span class="visually-hidden"> <c:out value="${book.title}"/></span></a>
                                     <input type="hidden" name="id" value="${book.id}">
                                     <button class="button button--danger button--small" name="action" value="delete"

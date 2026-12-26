@@ -137,7 +137,7 @@ class AuthenticationWebTest {
 
         Page page = Browser.newMember(Browser.newEmail()).get(path);
         assertEquals(200, page.status());
-        assertEquals("no-store", page.cacheControl());
+        assertEquals("no-store", page.header("Cache-Control"));
     }
 
     @ParameterizedTest

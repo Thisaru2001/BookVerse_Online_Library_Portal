@@ -19,7 +19,9 @@ public class MemberBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+");
-    private static final Pattern PHONE = Pattern.compile("\\+?[0-9 ()-]{7,20}");
+    private static final Pattern LETTER = Pattern.compile("\\p{L}");
+    /** 7 to 15 digits, optionally with a plus sign, spaces, brackets and hyphens. */
+    private static final Pattern PHONE = Pattern.compile("(?=(\\D*\\d){7,15}\\D*$)\\+?[0-9 ()-]{7,20}");
 
     private int id;
     private String fullName;
@@ -125,6 +127,8 @@ public class MemberBean implements Serializable {
     public Map<String, String> validate() {
         ValidationErrors errors = new ValidationErrors();
         errors.requireText("fullName", fullName);
+        errors.check("fullName", fullName == null || LETTER.matcher(fullName).find(),
+                "must contain letters");
         errors.requireText("email", email);
         errors.check("email", email == null || EMAIL.matcher(email).matches(),
                 "must be a valid email address");

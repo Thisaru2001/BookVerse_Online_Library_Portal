@@ -4,6 +4,7 @@
     <t:pageHeader title="Profile"/>
     <div class="split">
         <form class="card form" method="post" action="<c:url value='/profile'/>" data-validate>
+            <t:csrf/>
             <h2>Your details</h2>
             <dl class="details">
                 <dt>Email</dt><dd><c:out value="${member.email}"/></dd>
@@ -16,6 +17,7 @@
             <button class="button" name="action" value="update">Save details</button>
         </form>
         <form class="card form" method="post" action="<c:url value='/profile'/>" data-validate>
+            <t:csrf/>
             <h2>Change password</h2>
             <t:field name="currentPassword" label="Current password" type="password" required="true" autocomplete="current-password"/>
             <t:field name="password" label="New password" type="password" required="true" minlength="8" hint="At least 8 characters" autocomplete="new-password"/>

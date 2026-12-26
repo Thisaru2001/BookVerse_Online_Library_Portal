@@ -1,5 +1,8 @@
 package com.bookverse.web;
 
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
@@ -24,16 +27,35 @@ import java.sql.SQLException;
 public final class WebApp implements BeforeAllCallback {
 
     private static final String DATABASE = "jdbc:h2:mem:web-tests";
+    /** Message of the error at /test-failure, with details that users must not see. */
+    static final String FAILURE = "Connection to jdbc:h2:mem:secret with password top-secret failed";
+
     private static String baseUrl;
+    private static Context sharedContext;
 
     @Override
     public void beforeAll(ExtensionContext context) {
         context.getRoot().getStore(Namespace.create(WebApp.class))
-                .getOrComputeIfAbsent("server", key -> new Server());
+                .getOrComputeIfAbsent("server", key -> {
+                    Server server = new Server(DATABASE, "web-tests");
+                    baseUrl = server.url();
+                    sharedContext = server.context;
+                    return server;
+                });
     }
 
     static String baseUrl() {
         return baseUrl;
+    }
+
+    static int sessionTimeoutMinutes() {
+        return sharedContext.getSessionTimeout();
+    }
+
+    /** Lets a session time out after one second instead of the configured time, and waits. */
+    static void letSessionExpire(String id) throws Exception {
+        sharedContext.getManager().findSession(id).setMaxInactiveInterval(1);
+        Thread.sleep(2100); // The server counts whole seconds
     }
 
     /** Changes the application's database directly, for states that need time to pass. */
@@ -48,18 +70,26 @@ public final class WebApp implements BeforeAllCallback {
     }
 
     /** Closed by JUnit after the last test class. */
-    private static final class Server implements CloseableResource {
+    static final class Server implements CloseableResource {
 
         private final Tomcat tomcat = new Tomcat();
+        private final Context context;
 
-        Server() {
-            System.setProperty("bookverse.db.url", DATABASE);
+        Server(String database, String folder) {
+            System.setProperty("bookverse.db.url", database);
             System.setProperty("bookverse.security.bcrypt.cost", "4");
             try {
-                tomcat.setBaseDir(Files.createDirectories(Path.of("target/web-tests")).toString());
+                tomcat.setBaseDir(Files.createDirectories(Path.of("target", folder)).toString());
                 tomcat.setPort(0); // Any free port
-                Context context = tomcat.addWebapp("/bookverse",
+                context = tomcat.addWebapp("/bookverse",
                         Path.of("src/main/webapp").toAbsolutePath().toString());
+                // Fails like an unexpected bug, to show what users see of it
+                Tomcat.addServlet(context, "failure", new HttpServlet() {
+                    @Override
+                    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+                        throw new IllegalStateException(FAILURE);
+                    }
+                }).addMapping("/test-failure");
                 context.setTldValidation(true); // Checks our TLD against the Jakarta schema
                 // Lets Tomcat find the annotated servlets, as it would inside the WAR
                 StandardRoot resources = new StandardRoot(context);
@@ -76,7 +106,10 @@ public final class WebApp implements BeforeAllCallback {
                 System.clearProperty("bookverse.db.url");
                 System.clearProperty("bookverse.security.bcrypt.cost");
             }
-            baseUrl = "http://localhost:" + tomcat.getConnector().getLocalPort() + "/bookverse";
+        }
+
+        String url() {
+            return "http://localhost:" + tomcat.getConnector().getLocalPort() + "/bookverse";
         }
 
         @Override

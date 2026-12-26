@@ -22,62 +22,96 @@
         <listener-class>ch.qos.logback.classic.servlet.LogbackServletContextListener</listener-class>
     </listener>
 
-    <!-- The application registers its own servlets and listener with annotations -->
+    <!-- The application registers its own servlets and listeners with annotations. Filters
+         are declared here, because only this file guarantees their order -->
     <filter>
-        <filter-name>RequestLoggingFilter</filter-name>
-        <filter-class>com.bookverse.filter.RequestLoggingFilter</filter-class>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <filter-class>com.bookverse.filter.CharacterEncodingFilter</filter-class>
     </filter>
-    <filter-mapping>
-        <filter-name>RequestLoggingFilter</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
-    <!-- Access control: each area admits only the listed roles -->
     <filter>
-        <filter-name>MemberAreaFilter</filter-name>
-        <filter-class>com.bookverse.filter.RoleFilter</filter-class>
+        <filter-name>LoggingFilter</filter-name>
+        <filter-class>com.bookverse.filter.LoggingFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <filter-class>com.bookverse.filter.SecurityHeadersFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>AuthenticationFilter</filter-name>
+        <filter-class>com.bookverse.filter.AuthenticationFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>MemberAuthorizationFilter</filter-name>
+        <filter-class>com.bookverse.filter.AuthorizationFilter</filter-class>
         <init-param>
-            <param-name>roles</param-name>
+            <param-name>role</param-name>
             <param-value>MEMBER</param-value>
         </init-param>
     </filter>
+    <filter>
+        <filter-name>AdminAuthorizationFilter</filter-name>
+        <filter-class>com.bookverse.filter.AuthorizationFilter</filter-class>
+        <init-param>
+            <param-name>role</param-name>
+            <param-value>ADMIN</param-value>
+        </init-param>
+    </filter>
+    <filter>
+        <filter-name>CsrfFilter</filter-name>
+        <filter-class>com.bookverse.filter.CsrfFilter</filter-class>
+    </filter>
+
+    <!-- Filters run in the order of these mappings -->
     <filter-mapping>
-        <filter-name>MemberAreaFilter</filter-name>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>LoggingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <!-- ERROR: also for error pages of requests that never reach the filters, such as /WEB-INF/... -->
+    <filter-mapping>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>ERROR</dispatcher>
+    </filter-mapping>
+    <!-- Protected routes. All others, such as /login, /register and /assets/*, are public -->
+    <filter-mapping>
+        <filter-name>AuthenticationFilter</filter-name>
+        <url-pattern>/dashboard</url-pattern>
+        <url-pattern>/reservations</url-pattern>
+        <url-pattern>/borrowings</url-pattern>
+        <url-pattern>/reading-history</url-pattern>
+        <url-pattern>/profile</url-pattern>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>MemberAuthorizationFilter</filter-name>
         <url-pattern>/dashboard</url-pattern>
         <url-pattern>/reservations</url-pattern>
         <url-pattern>/borrowings</url-pattern>
         <url-pattern>/reading-history</url-pattern>
     </filter-mapping>
-    <filter>
-        <filter-name>AdminAreaFilter</filter-name>
-        <filter-class>com.bookverse.filter.RoleFilter</filter-class>
-        <init-param>
-            <param-name>roles</param-name>
-            <param-value>ADMIN</param-value>
-        </init-param>
-    </filter>
     <filter-mapping>
-        <filter-name>AdminAreaFilter</filter-name>
+        <filter-name>AdminAuthorizationFilter</filter-name>
         <url-pattern>/admin/*</url-pattern>
     </filter-mapping>
-    <filter>
-        <filter-name>ProfileFilter</filter-name>
-        <filter-class>com.bookverse.filter.RoleFilter</filter-class>
-        <init-param>
-            <param-name>roles</param-name>
-            <param-value>MEMBER, ADMIN</param-value>
-        </init-param>
-    </filter>
+    <!-- After the login check, so that a form sent after the session has ended leads to the login -->
     <filter-mapping>
-        <filter-name>ProfileFilter</filter-name>
-        <url-pattern>/profile</url-pattern>
+        <filter-name>CsrfFilter</filter-name>
+        <url-pattern>/*</url-pattern>
     </filter-mapping>
 
     <session-config>
+        <!-- Minutes without a request after which a session ends -->
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
-            <!-- The browser omits the cookie when another site submits a form to this one,
-                 which prevents cross-site request forgery -->
+            <!-- The browser omits the cookie when another site submits a form to this one: a
+                 second protection against request forgery, besides CsrfFilter.
+                 The Secure flag is set by AppContextListener, see security.https -->
             <attribute>
                 <attribute-name>SameSite</attribute-name>
                 <attribute-value>Lax</attribute-value>
@@ -91,6 +125,10 @@
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
+    <error-page>
+        <error-code>400</error-code>
+        <location>/WEB-INF/views/error/400.jsp</location>
+    </error-page>
     <error-page>
         <error-code>403</error-code>
         <location>/WEB-INF/views/error/403.jsp</location>
@@ -120,7 +158,6 @@
         </jsp-property-group>
     </jsp-config>
 
-    <!-- UTF-8 for form data and for responses -->
-    <request-character-encoding>UTF-8</request-character-encoding>
+    <!-- For responses. CharacterEncodingFilter does the same for form data -->
     <response-character-encoding>UTF-8</response-character-encoding>
 </web-app>
