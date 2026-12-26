@@ -1,0 +1,25 @@
+package com.bookverse.service;
+
+import com.bookverse.beans.PortalInfo;
+import com.bookverse.dao.DatabaseManager;
+import com.bookverse.util.AppConfig;
+
+/** Assembles the portal information shown on the home page. */
+public class PortalInfoService {
+
+    private final AppConfig config;
+    private final DatabaseManager database;
+
+    public PortalInfoService(AppConfig config, DatabaseManager database) {
+        this.config = config;
+        this.database = database;
+    }
+
+    public PortalInfo getPortalInfo() {
+        PortalInfo info = new PortalInfo();
+        info.setName(config.get("app.name"));
+        info.setVersion(config.get("app.version"));
+        info.setDatabaseAvailable(database.isAvailable());
+        return info;
+    }
+}

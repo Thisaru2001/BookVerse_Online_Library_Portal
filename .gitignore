@@ -1,0 +1,35 @@
+# Maven
+target/
+
+# Compiled classes and packages
+*.class
+*.war
+
+# Logs
+logs/
+*.log
+
+# H2 database files
+*.mv.db
+*.trace.db
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets
+.env
