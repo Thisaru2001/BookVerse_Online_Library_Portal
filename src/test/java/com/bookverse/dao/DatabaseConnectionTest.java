@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DatabaseManagerTest {
+class DatabaseConnectionTest {
 
     private static final String URL_OVERRIDE = "bookverse.db.url";
 
@@ -22,14 +22,14 @@ class DatabaseManagerTest {
         System.clearProperty(URL_OVERRIDE);
     }
 
-    private static DatabaseManager managerFor(String url) {
+    private static DatabaseConnection managerFor(String url) {
         System.setProperty(URL_OVERRIDE, url);
-        return new DatabaseManager(AppConfig.load());
+        return new DatabaseConnection(AppConfig.load());
     }
 
     @Test
     void providesWorkingConnections() throws SQLException {
-        try (DatabaseManager manager = managerFor("jdbc:h2:mem:unit-test");
+        try (DatabaseConnection manager = managerFor("jdbc:h2:mem:unit-test");
              Connection connection = manager.getDataSource().getConnection();
              Statement statement = connection.createStatement();
              ResultSet result = statement.executeQuery("SELECT 6 * 7")) {
@@ -42,7 +42,7 @@ class DatabaseManagerTest {
     @Test
     void reportsUnavailableDatabase() {
         // IFEXISTS=TRUE makes H2 refuse to create the missing database
-        try (DatabaseManager manager = managerFor("jdbc:h2:mem:missing;IFEXISTS=TRUE")) {
+        try (DatabaseConnection manager = managerFor("jdbc:h2:mem:missing;IFEXISTS=TRUE")) {
             assertFalse(manager.isAvailable());
         }
     }

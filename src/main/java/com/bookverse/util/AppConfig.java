@@ -5,6 +5,7 @@ import com.bookverse.exception.ConfigurationException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.regex.Matcher;
@@ -58,6 +59,16 @@ public final class AppConfig {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
             throw new ConfigurationException("Key " + key + " is not an integer: " + value, e);
+        }
+    }
+
+    /** Returns the value of a mandatory decimal key, exactly as written. */
+    public BigDecimal getDecimal(String key) {
+        String value = get(key);
+        try {
+            return new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            throw new ConfigurationException("Key " + key + " is not a number: " + value, e);
         }
     }
 

@@ -1,6 +1,7 @@
 package com.bookverse.controller;
 
 import com.bookverse.service.PortalInfoService;
+import com.bookverse.service.ServiceRegistry;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -20,8 +21,9 @@ public class HomeServlet extends HttpServlet {
 
     @Override
     public void init() {
-        portalInfoService = (PortalInfoService)
-                getServletContext().getAttribute(PortalInfoService.class.getName());
+        ServiceRegistry services = (ServiceRegistry)
+                getServletContext().getAttribute(ServiceRegistry.class.getName());
+        portalInfoService = services.portalInfo();
     }
 
     @Override

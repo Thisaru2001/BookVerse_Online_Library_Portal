@@ -90,6 +90,8 @@ public class AnnouncementBean implements Serializable {
         errors.requireText("title", title);
         errors.requireText("content", content);
         errors.requireConstant("category", category, AnnouncementCategory.class);
+        errors.maxLength("title", title, 200);
+        errors.maxLength("content", content, 4000);
         return errors.asMap();
     }
 

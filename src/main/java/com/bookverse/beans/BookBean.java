@@ -117,7 +117,7 @@ public class BookBean implements Serializable {
         this.totalCopies = totalCopies;
     }
 
-    /** Returns the number of copies that are not on loan. */
+    /** Returns the number of copies that are neither on loan nor held for a reservation. */
     public int getAvailableCopies() {
         return availableCopies;
     }
@@ -167,6 +167,11 @@ public class BookBean implements Serializable {
                 "must be between 0 and the total number of copies");
         errors.check("available", !available || availableCopies > 0,
                 "requires at least one available copy");
+        errors.maxLength("title", title, 200);
+        errors.maxLength("author", author, 200);
+        errors.maxLength("publisher", publisher, 100);
+        errors.maxLength("description", description, 2000);
+        errors.maxLength("coverImage", coverImage, 255);
         return errors.asMap();
     }
 

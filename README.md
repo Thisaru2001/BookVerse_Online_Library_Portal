@@ -4,8 +4,8 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 (foundation) and 02 (JavaBeans and model layer) are complete.** Library features
-such as the catalogue, accounts and loans are not implemented yet.
+**Status: Phases 01 (foundation), 02 (model layer) and 03 (database and services) are complete.** The
+library's business logic works and is tested, but has no pages yet: only the home page can be visited.
 
 ## Technology
 
@@ -15,6 +15,7 @@ such as the catalogue, accounts and loans are not implemented yet.
 | Web APIs | Jakarta Servlet 6.0, JSP 3.1, EL 5.0, JSTL 3.0 (Jakarta EE 10) |
 | Server | Apache Tomcat 10.1 |
 | Database | H2 (embedded) through JDBC |
+| Passwords | BCrypt |
 | Logging | SLF4J and Logback |
 | Tests | JUnit 5 |
 | Build | Maven, WAR packaging |
@@ -68,7 +69,9 @@ Browser -> RequestLoggingFilter -> Servlet (controller)
 2. The service returns a JavaBean, which the servlet stores as a request attribute.
 3. The servlet forwards to a JSP below `WEB-INF/views`, which browsers cannot open directly.
 
-`AppContextListener` creates the shared objects at startup and closes the database at shutdown.
+`AppContextListener` prepares the database at startup, publishes all services in application scope as one
+`ServiceRegistry`, and closes the database at shutdown. Every 10 minutes it also marks late loans as
+overdue and expires approved reservations that were not collected.
 
 ### Packages (`com.bookverse`)
 
@@ -77,13 +80,13 @@ Browser -> RequestLoggingFilter -> Servlet (controller)
 | `beans` | JavaBeans that carry data between the layers and the views |
 | `model` | Enums for roles, statuses and announcement categories |
 | `controller` | Servlets |
-| `service` | Business logic |
-| `repository` | Domain-oriented access to the beans (not implemented yet) |
-| `dao` | JDBC access and the connection pool |
+| `service` | Business rules, access checks and transaction boundaries |
+| `repository` | Interfaces for storing beans; the SQL is in `repository.jdbc` |
+| `dao` | Connection pool, prepared statements, transactions, database initialization |
 | `filter` | Servlet filters |
 | `listener` | Application startup and shutdown |
 | `tags` | Java handlers of custom tags |
-| `util` | Configuration, validation and helpers |
+| `util` | Configuration, validation and password hashing |
 | `exception` | Application exceptions |
 
 ### Model layer
@@ -115,6 +118,31 @@ The beans work with the JSP standard actions:
 as objects, for example `value="${dueDate}"`. `jsp:getProperty` does not escape HTML, so use
 `<c:out>` for text entered by users.
 
+### Database
+
+The schema is in `src/main/resources/db/schema.sql`. All tables have creation and update timestamps.
+
+| Table | Content | References |
+| --- | --- | --- |
+| `members` | Accounts; unique email | |
+| `categories` | Subject areas; unique name | |
+| `books` | Titles and copy counts; unique ISBN | `categories` |
+| `reservations` | Requests to hold a book | `members`, `books` |
+| `borrowings` | Loans and fines | `members`, `books` |
+| `announcements` | Notices to visitors | |
+
+### Library rules
+
+- **Copies:** a loan takes one available copy and a return gives it back. An approved reservation also
+  takes one, until the book is collected or the reservation is cancelled or expires.
+- **Reservations:** they start as `PENDING` and may become `APPROVED`, `CANCELLED` or `EXPIRED`. An
+  approved one is held for 3 days. Borrowing the book completes the reservation as `EXPIRED`.
+- **Fines:** every day after the due date costs the daily rate. The fine is stored on return.
+- **Permissions:** administrators manage books, categories and announcements, approve reservations and
+  record returns. Members see and change only their own records.
+- **Deleting books:** not possible while a loan or reservation is active. Otherwise the book's closed
+  loans and reservations are deleted with it.
+
 ### Web resources (`src/main/webapp`)
 
 | Path | Content |
@@ -139,6 +167,19 @@ as objects, for example `value="${dueDate}"`. `jsp:getProperty` does not escape 
 
 Scriptlets are disabled by `scripting-invalid` in `web.xml`: a JSP that contains one fails to compile.
 
+## Demo accounts
+
+These accounts are created with a new database, **for local academic testing only**. Never deploy the
+application publicly with them.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@bookverse.test` | `Admin@123` |
+| Member | `nimal@bookverse.test` | `Member@123` |
+| Member | `amara@bookverse.test` | `Member@123` |
+
+There is no login page yet. For now the accounts are used by the tests.
+
 ## Configuration
 
 Settings are in `src/main/resources/application.properties`. A JVM system property with the prefix
@@ -148,18 +189,20 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
 .\mvnw.cmd package cargo:run "-Dcargo.jvmargs=-Dbookverse.db.url=jdbc:h2:mem:demo"
 ```
 
-- **Database:** stored in `.bookverse` in the user's home directory and created on first start.
+- **Database:** stored in `.bookverse` in the user's home directory and created on first start. Only one
+  running application can use it at a time. To start afresh, stop the application and delete the folder.
+- **Library rules:** loan period, reservation period and daily fine are the `library.*` settings.
 - **Logs:** written to the console and to `logs/bookverse.log` in the Tomcat directory. With
   `cargo:run` that is `target/cargo/configurations/tomcat10x/logs`.
 
 ## Tests
 
-- **Unit tests** (`*Test`) cover the beans, validation, enums, configuration and database access.
-  `JspStandardActionsTest` runs `src/test/webapp/beans.jsp` in Tomcat's JSP engine.
+- **Unit tests** (`*Test`) cover the beans, database, repositories and business rules. Each database test
+  has its own in-memory database. `JspStandardActionsTest` runs `src/test/webapp/beans.jsp` in Tomcat's
+  JSP engine.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 03
+## Next: Phase 04
 
-Planned, pending the Phase 03 instructions: the database schema and the classes that load and save the
-beans.
+Planned, pending the Phase 04 instructions: the servlets and pages that make the services usable.

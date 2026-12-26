@@ -132,6 +132,9 @@ public class MemberBean implements Serializable {
         errors.check("phone", phone == null || phone.isBlank() || PHONE.matcher(phone).matches(),
                 "must be a valid phone number");
         errors.requireConstant("role", role, UserRole.class);
+        errors.maxLength("fullName", fullName, 100);
+        errors.maxLength("email", email, 254);
+        errors.maxLength("address", address, 255);
         return errors.asMap();
     }
 

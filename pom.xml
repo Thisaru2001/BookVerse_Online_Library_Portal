@@ -26,6 +26,7 @@
         <jstl-impl.version>3.0.1</jstl-impl.version>
 
         <h2.version>2.4.240</h2.version>
+        <bcrypt.version>0.10.2</bcrypt.version>
         <slf4j.version>2.0.17</slf4j.version>
         <logback.version>1.5.38</logback.version>
         <junit.version>5.12.2</junit.version>
@@ -77,6 +78,13 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
+        </dependency>
+
+        <!-- Password hashing -->
+        <dependency>
+            <groupId>at.favre.lib</groupId>
+            <artifactId>bcrypt</artifactId>
+            <version>${bcrypt.version}</version>
         </dependency>
 
         <!-- Logging -->

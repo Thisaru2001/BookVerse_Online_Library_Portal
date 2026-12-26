@@ -31,6 +31,12 @@ public final class ValidationErrors {
         check(property, value != null && !value.isBlank(), REQUIRED);
     }
 
+    /** Limits a text to the size of its database column; null is accepted. */
+    public void maxLength(String property, String value, int max) {
+        check(property, value == null || value.length() <= max,
+                "must not be longer than " + max + " characters");
+    }
+
     /** Requires a reference to a saved record, whose id is always positive. */
     public void requireId(String property, int id) {
         check(property, id > 0, REQUIRED);

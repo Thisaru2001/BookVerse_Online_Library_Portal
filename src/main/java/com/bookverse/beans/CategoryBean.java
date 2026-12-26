@@ -58,6 +58,8 @@ public class CategoryBean implements Serializable {
     public Map<String, String> validate() {
         ValidationErrors errors = new ValidationErrors();
         errors.requireText("name", name);
+        errors.maxLength("name", name, 50);
+        errors.maxLength("description", description, 255);
         return errors.asMap();
     }
 
