@@ -90,6 +90,19 @@
             <type>boolean</type>
         </attribute>
     </tag>
+    <tag>
+        <description>Writes the scope in which an attribute is found: page, request, session, application or none</description>
+        <name>scopeOf</name>
+        <tag-class>com.bookverse.tags.ScopeOfTag</tag-class>
+        <body-content>empty</body-content>
+        <attribute>
+            <description>Name of the attribute</description>
+            <name>name</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>java.lang.String</type>
+        </attribute>
+    </tag>
 
     <!-- Simple tags -->
     <tag>

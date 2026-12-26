@@ -54,6 +54,7 @@
             <version>${jsp.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- JSTL depends on this API. Declared as provided to keep it out of the WAR -->
         <dependency>
             <groupId>jakarta.el</groupId>
             <artifactId>jakarta.el-api</artifactId>

@@ -10,7 +10,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Year;
+import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +37,19 @@ class PortalIT {
                 .method(method, HttpRequest.BodyPublishers.noBody())
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void warContainsJstlButNoApiOfTheServer() throws Exception {
+        try (ZipFile war = new ZipFile("target/bookverse.war")) {
+            List<String> libraries = war.stream().map(ZipEntry::getName)
+                    .filter(name -> name.startsWith("WEB-INF/lib/")).toList();
+            assertTrue(libraries.stream().anyMatch(name -> name.contains("jstl-3")),
+                    libraries.toString());
+            // Tomcat provides these. A second copy can cause class loading errors
+            assertTrue(libraries.stream().noneMatch(name -> name.matches(
+                    ".*(servlet-api|jsp-api|el-api|tomcat|junit).*")), libraries.toString());
+        }
     }
 
     @Test

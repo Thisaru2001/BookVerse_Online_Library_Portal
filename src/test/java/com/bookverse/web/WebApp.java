@@ -1,5 +1,6 @@
 package com.bookverse.web;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,11 +14,13 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.ExtensionContext.Store.CloseableResource;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
@@ -29,6 +32,9 @@ public final class WebApp implements BeforeAllCallback {
     private static final String DATABASE = "jdbc:h2:mem:web-tests";
     /** Message of the error at /test-failure, with details that users must not see. */
     static final String FAILURE = "Connection to jdbc:h2:mem:secret with password top-secret failed";
+
+    /** Compiles the JSP named by the parameter page. */
+    static final String PRECOMPILE = "/test-precompile";
 
     private static String baseUrl;
     private static Context sharedContext;
@@ -69,6 +75,22 @@ public final class WebApp implements BeforeAllCallback {
         }
     }
 
+    /** Returns the single value that a query finds in the application's database, as text. */
+    static String queryDatabase(String sql, Object... parameters) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(DATABASE + ";IFEXISTS=TRUE", "sa", "");
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < parameters.length; i++) {
+                statement.setObject(i + 1, parameters[i]);
+            }
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    throw new AssertionError("No row for " + sql);
+                }
+                return result.getString(1);
+            }
+        }
+    }
+
     /** Closed by JUnit after the last test class. */
     static final class Server implements CloseableResource {
 
@@ -90,6 +112,16 @@ public final class WebApp implements BeforeAllCallback {
                         throw new IllegalStateException(FAILURE);
                     }
                 }).addMapping("/test-failure");
+                // Pages below WEB-INF can only be reached by a forward. The JSP specification
+                // reserves this parameter for compiling a page without executing it
+                Tomcat.addServlet(context, "precompile", new HttpServlet() {
+                    @Override
+                    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+                            throws ServletException, IOException {
+                        request.getRequestDispatcher(request.getParameter("page")
+                                + "?jsp_precompile=true").forward(request, response);
+                    }
+                }).addMapping(PRECOMPILE);
                 context.setTldValidation(true); // Checks our TLD against the Jakarta schema
                 // Lets Tomcat find the annotated servlets, as it would inside the WAR
                 StandardRoot resources = new StandardRoot(context);

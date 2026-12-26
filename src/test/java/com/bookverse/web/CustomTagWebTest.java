@@ -43,6 +43,12 @@ class CustomTagWebTest {
                 "(direct parent: CategoryTag)", "(direct parent: IfTag)");
         assertTrue(section(page, "catalogue-tags").contains("1. The Hobbit</li>"));
 
+        String scopes = page.find("id=\"page-context\">(.*?)</ul>");
+        for (String scope : new String[] {"shelf: page", "featuredBooks: request",
+                "currentUser: session", "applicationInfo: application", "unknown: none"}) {
+            assertTrue(scopes.contains(scope + "</li>"), scopes);
+        }
+
         String types = section(page, "body-content");
         assertTrue(types.contains("2 empty shelves</td>"), types);
         assertTrue(types.contains("${1 + 1} empty shelves</pre>"), types);

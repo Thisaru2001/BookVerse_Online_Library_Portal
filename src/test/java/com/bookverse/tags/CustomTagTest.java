@@ -185,6 +185,16 @@ class CustomTagTest {
                 + "</c:forEach>"));
     }
 
+    @Test
+    void scopeOfTagSearchesTheScopesInOrder() throws Exception {
+        String tag = "<library:scopeOf name=\"%s\"/> ";
+        assertEquals("page request application none", render(
+                "<c:set var=\"a\" value=\"1\"/><c:set var=\"a\" value=\"1\" scope=\"request\"/>"
+                        + "<c:set var=\"b\" value=\"1\" scope=\"request\"/>"
+                        + tag.formatted("a") + tag.formatted("b")
+                        + tag.formatted("books") + tag.formatted("missing")));
+    }
+
     // ----- Parent and ancestor
 
     @Test
@@ -337,7 +347,7 @@ class CustomTagTest {
         assertEquals("https://jakarta.ee/xml/ns/jakartaee", tld.getAttribute("xmlns"));
 
         NodeList tags = tld.getElementsByTagName("tag");
-        assertEquals(9, tags.getLength());
+        assertEquals(10, tags.getLength());
         for (int i = 0; i < tags.getLength(); i++) {
             Element tag = (Element) tags.item(i);
             Class<?> handler = Class.forName(text(tag, "tag-class"));

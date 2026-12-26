@@ -85,6 +85,26 @@
             </div>
             <p class="muted">Without books, doEndTag returns SKIP_PAGE and the last line is missing. It ends the included page only, which is why this page continues.</p>
         </t:demoPanel>
+
+        <t:demoPanel title="Scope tag: the PageContext API">
+            <library:sourceCode>
+                <c:set var="shelf" value="A3"/>
+                <library:scopeOf name="shelf"/>
+                <library:scopeOf name="featuredBooks"/>
+                <library:scopeOf name="currentUser"/>
+                <library:scopeOf name="applicationInfo"/>
+                <library:scopeOf name="unknown"/>
+            </library:sourceCode>
+            <c:set var="shelf" value="A3"/>
+            <ul id="page-context">
+                <li>shelf: <library:scopeOf name="shelf"/></li>
+                <li>featuredBooks: <library:scopeOf name="featuredBooks"/></li>
+                <li>currentUser: <library:scopeOf name="currentUser"/></li>
+                <li>applicationInfo: <library:scopeOf name="applicationInfo"/></li>
+                <li>unknown: <library:scopeOf name="unknown"/></li>
+            </ul>
+            <p class="muted">The server gives every classic tag the PageContext of the page. This tag calls pageContext.getAttributesScope, which searches the four scopes in this order, and pageContext.getOut. The book status tag also uses setAttribute and removeAttribute.</p>
+        </t:demoPanel>
     </div>
 
     <h2 class="section__title">Simple tags (SimpleTagSupport)</h2>
