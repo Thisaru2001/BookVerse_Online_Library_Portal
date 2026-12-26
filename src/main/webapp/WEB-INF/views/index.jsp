@@ -6,6 +6,7 @@
             <div>
                 <h1>Your library, open around the clock</h1>
                 <p class="hero__lead">Search the catalogue, reserve a book online and keep track of your loans in one place.</p>
+                <bv:welcome name="${sessionScope.currentUser.fullName}"><a href="<c:url value='/profile'/>">See your profile</a></bv:welcome>
                 <form class="hero__search" role="search" action="<c:url value='/books/search'/>">
                     <label class="visually-hidden" for="q">Search by title, author, ISBN or category</label>
                     <input id="q" name="q" type="search" placeholder="Title, author, ISBN or category">

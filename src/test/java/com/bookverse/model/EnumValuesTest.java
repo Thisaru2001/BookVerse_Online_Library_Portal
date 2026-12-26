@@ -15,6 +15,13 @@ class EnumValuesTest {
     }
 
     @Test
+    void bookStatusFollowsTheCopies() {
+        assertEquals(BookStatus.AVAILABLE, BookStatus.of(2, true));
+        assertEquals(BookStatus.UNAVAILABLE, BookStatus.of(2, false));
+        assertEquals(BookStatus.NO_COPIES, BookStatus.of(0, false));
+    }
+
+    @Test
     void userRoles() {
         assertEquals(List.of("MEMBER", "ADMIN"), namesOf(UserRole.values()));
     }

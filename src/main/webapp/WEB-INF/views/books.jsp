@@ -2,7 +2,7 @@
 <%-- View of BookServlet and SearchBookServlet. Model: bookPage, categories --%>
 <t:layout title="Books">
     <div class="container section">
-        <h1>Books</h1>
+        <t:pageHeader title="Books"/>
         <form class="card toolbar" role="search" action="<c:url value='/books/search'/>" data-autosubmit>
             <div class="toolbar__grow">
                 <label for="q">Search</label>
@@ -21,7 +21,7 @@
             <button class="button"><t:icon name="search"/>Search</button>
         </form>
         <p class="muted" role="status">
-            ${bookPage.totalBooks} ${bookPage.totalBooks == 1 ? 'book' : 'books'} found<c:if test="${bookPage.totalPages > 1}">, page ${bookPage.page} of ${bookPage.totalPages}</c:if>
+            <bv:bookCount value="${bookPage.totalBooks}"/> found<c:if test="${bookPage.totalPages > 1}">, page ${bookPage.page} of ${bookPage.totalPages}</c:if>
         </p>
         <c:if test="${empty bookPage.books}">
             <t:emptyState title="No book matches your search" icon="search">

@@ -1008,6 +1008,10 @@ main > .alert {
     font-size: 1.15rem;
 }
 
+.hero .welcome a {
+    color: #ffffff;
+}
+
 .hero__search {
     display: flex;
     gap: 0.5rem;
@@ -1083,6 +1087,20 @@ main > .alert {
 }
 
 /* ===== JSP demonstrations ===== */
+.section__title {
+    margin-top: 2.5rem;
+}
+
+.category h4 {
+    margin: 0 0 0.5rem;
+}
+
+.category ul {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
 .sidebar__heading {
     margin: 0.75rem 0 0.25rem;
     padding: 0.75rem 0.75rem 0;
@@ -1105,6 +1123,15 @@ code,
     color: #e6edf8;
     line-height: 1.5;
     overflow-x: auto;
+}
+
+.table .code {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.demo .book-grid {
+    margin-bottom: 1rem;
 }
 
 .nowrap {

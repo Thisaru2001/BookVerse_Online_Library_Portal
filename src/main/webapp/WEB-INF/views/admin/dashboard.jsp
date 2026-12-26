@@ -1,7 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminDashboardServlet. Model: statistics, activities, pendingReservations, booksById, membersById, newestMembers, featuredBooks, portalInfo --%>
 <t:layout title="Administration" sidebar="true">
-    <h1>Administration</h1>
+    <t:pageHeader title="Administration"/>
+    <bv:memberGreeting member="${sessionScope.currentUser}" class="lead"/>
     <div class="stats">
         <t:statCard label="Books" value="${statistics.books}" icon="book" path="/admin/books"/>
         <t:statCard label="Members" value="${statistics.members}" icon="users" path="/admin/members"/>
@@ -88,7 +89,7 @@
                 </c:url>
                 <li>
                     <span><c:out value="${book.title}"/></span>
-                    <t:availability book="${book}"/>
+                    <t:bookStatus book="${book}"/>
                     <a href="<c:out value='${editUrl}'/>">Edit<span class="visually-hidden"> <c:out value="${book.title}"/></span></a>
                 </li>
             </c:forEach>

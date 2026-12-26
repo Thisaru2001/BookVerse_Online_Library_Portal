@@ -9,7 +9,7 @@
                 <p class="eyebrow"><c:out value="${book.category}"/></p>
                 <h1><c:out value="${book.title}"/></h1>
                 <p class="lead">by <c:out value="${book.author}"/></p>
-                <p><t:availability book="${book}"/></p>
+                <p><t:bookStatus book="${book}"/></p>
                 <c:if test="${not empty book.description}"><p><c:out value="${book.description}"/></p></c:if>
                 <dl class="details">
                     <dt>ISBN</dt><dd><c:out value="${book.isbn}"/></dd>

@@ -2,7 +2,7 @@
 <%-- View of AdminBookServlet. Model: book, categories, errors --%>
 <c:set var="isNew" value="${book.id == 0}"/>
 <t:layout title="${isNew ? 'Add a book' : 'Edit book'}" sidebar="true">
-    <h1>${isNew ? 'Add a book' : 'Edit book'}</h1>
+    <t:pageHeader title="${isNew ? 'Add a book' : 'Edit book'}"/>
     <form class="card form form--wide" method="post" action="<c:url value='/admin/books'/>" data-validate>
         <c:if test="${not isNew}"><input type="hidden" name="id" value="${book.id}"></c:if>
         <t:field name="title" label="Title" value="${book.title}" required="true" maxlength="200"/>

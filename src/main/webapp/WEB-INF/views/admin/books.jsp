@@ -1,10 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminBookServlet. Model: bookPage --%>
 <t:layout title="Manage books" sidebar="true">
-    <div class="section__head">
-        <h1>Manage books</h1>
+    <t:pageHeader title="Manage books">
         <a class="button" href="<c:url value='/admin/books?action=new'/>"><t:icon name="plus"/>Add a book</a>
-    </div>
+    </t:pageHeader>
     <form class="card toolbar" role="search" action="<c:url value='/admin/books'/>">
         <div class="toolbar__grow">
             <label for="q">Search</label>
@@ -12,7 +11,7 @@
         </div>
         <button class="button"><t:icon name="search"/>Search</button>
     </form>
-    <p class="muted" role="status">${bookPage.totalBooks} ${bookPage.totalBooks == 1 ? 'book' : 'books'} found</p>
+    <p class="muted" role="status"><bv:bookCount value="${bookPage.totalBooks}"/> found</p>
     <c:choose>
         <c:when test="${empty bookPage.books}">
             <t:emptyState title="No book was found" icon="book"><a href="<c:url value='/admin/books'/>">Show all books</a></t:emptyState>
@@ -26,7 +25,7 @@
                             <td data-label="Title"><a href="<c:url value='/books/details?id=${book.id}'/>"><c:out value="${book.title}"/></a></td>
                             <td data-label="Author"><c:out value="${book.author}"/></td>
                             <td data-label="ISBN"><c:out value="${book.isbn}"/></td>
-                            <td data-label="Copies"><t:availability book="${book}"/></td>
+                            <td data-label="Copies"><t:bookStatus book="${book}"/></td>
                             <td data-label="Actions">
                                 <form class="actions" method="post" action="<c:url value='/admin/books'/>">
                                     <a class="button button--secondary button--small" href="<c:url value='/admin/books?action=edit&amp;id=${book.id}'/>"><t:icon name="edit"/>Edit<span class="visually-hidden"> <c:out value="${book.title}"/></span></a>

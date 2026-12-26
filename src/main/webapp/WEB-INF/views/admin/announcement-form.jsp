@@ -2,7 +2,7 @@
 <%-- View of AdminAnnouncementServlet. Model: announcement, errors --%>
 <c:set var="isNew" value="${announcement.id == 0}"/>
 <t:layout title="${isNew ? 'Write an announcement' : 'Edit announcement'}" sidebar="true">
-    <h1>${isNew ? 'Write an announcement' : 'Edit announcement'}</h1>
+    <t:pageHeader title="${isNew ? 'Write an announcement' : 'Edit announcement'}"/>
     <form class="card form form--wide" method="post" action="<c:url value='/admin/announcements'/>" data-validate>
         <c:if test="${not isNew}"><input type="hidden" name="id" value="${announcement.id}"></c:if>
         <t:field name="title" label="Title" value="${announcement.title}" required="true" maxlength="200"/>

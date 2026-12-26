@@ -4,8 +4,9 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 to 07 are complete** (foundation, model layer, database and services, controllers,
-user interface, Expression Language and standard actions, JSTL Core tags).
+**Status: Phases 01 to 08 are complete** (foundation, model layer, database and services, controllers,
+user interface, Expression Language and standard actions, JSTL Core tags, custom
+tags).
 
 ## Technology
 
@@ -179,7 +180,7 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 | Servlet | `ReservationServlet` and the other controllers |
 | JavaBean and EL | `BookBean`, read in `book-details.jsp` |
 | JSTL | See [JSTL Core tags](#jstl-core-tags) |
-| Custom tag (Java and TLD) | `<bv:currentYear/>` in the footer |
+| Custom tag (Java and TLD) | `<bv:bookCount>` in the catalogue. See [Custom tags](#custom-tags) |
 | EL function (Java and TLD) | `${bv:date(borrowing.dueDate)}`, because JSTL cannot format `java.time` dates |
 | Tag file | `<t:layout>`, the common page layout, and `<t:bookCard>`, a book in a list |
 
@@ -353,7 +354,7 @@ declare the library themselves.
 | `c:set` | Creates a variable or sets a bean property | `isNew` in `admin/book-form.jsp` |
 | `c:remove` | Deletes a variable | `bookTitle` after its loop in `admin/dashboard.jsp` |
 | `c:if` | Shows its content under one condition | Overdue warning in `dashboard.jsp`, empty catalogue in `books.jsp` |
-| `c:choose`, `c:when`, `c:otherwise` | Chooses one of several contents | Availability of a book in `availability.tag` |
+| `c:choose`, `c:when`, `c:otherwise` | Chooses one of several contents | Availability of a book in `bookStatus.tag` |
 | `c:forEach` | Repeats its content for each element | Books, members, reservations and loans |
 | `c:catch` | Stores an exception in a variable | Demonstration only |
 | `c:url` | Adds the context path to an address | All links and form targets |
@@ -417,6 +418,158 @@ Limits that the project keeps:
 - `c:catch` does not replace validation, which happens before a page is shown.
 - The address of `c:import` is always fixed. One taken from a request would let visitors read internal pages.
 
+## Custom tags
+
+`/admin/custom-tag-demo` (`AdminCustomTagDemoServlet`) shows source code and live output of the tags
+below. There are three ways to write a custom tag:
+
+| | Tag file | Classic tag | Simple tag |
+| --- | --- | --- | --- |
+| Written as | JSP code in `WEB-INF/tags` | Java class extending `TagSupport` | Java class extending `SimpleTagSupport` |
+| Best for | Reusable HTML | Fine control of body and page | Logic with little HTML |
+| Needs a TLD entry | No | Yes | Yes |
+| In this project | `bookCard`, `welcome` and others | `WelcomeTag`, `BookStatusTag`, `CategoryTag`, `BookTag` | `LibraryWelcomeTag`, `BookCountTag`, `MemberGreetingTag`, `SourceCodeTag`, `CurrentYearTag` |
+
+### Tag files
+
+The name of the file is the name of the tag. `body-content` tells what the body may contain, and
+`<jsp:doBody/>` inserts it. Attributes are read with EL.
+
+```jsp
+<%@ tag pageEncoding="UTF-8" body-content="scriptless" %>
+<%@ attribute name="name" required="true" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<h1>Welcome, <c:out value="${name}"/></h1>
+<jsp:doBody/>
+```
+
+```jsp
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<t:welcome name="Nimal">You have a message.</t:welcome>
+```
+
+Expected output: `<h1>Welcome, Nimal</h1> You have a message.`
+
+| Tag file | Attributes | Body | Used in |
+| --- | --- | --- | --- |
+| `welcome.tag` | `name` | Messages for the user | Member dashboard |
+| `pageHeader.tag` | `title`, optional `lead` | Buttons next to the heading | Most pages |
+| `bookStatus.tag` | `book` | `empty` | Book cards, book details, book tables |
+| `bookCard.tag` | `book` | `empty` | Home page, catalogue, dashboard |
+| `emptyState.tag` | `title`, optional `icon` | Next step | All lists |
+
+### Life cycle of a classic tag
+
+The server calls the methods of the handler in this order:
+
+1. `setPageContext`, `setParent`, then a setter for each attribute.
+2. `doStartTag`, at the opening tag.
+3. The body, if `doStartTag` allows it, and `doAfterBody` after each pass.
+4. `doEndTag`, at the closing tag.
+5. `release`, when the server discards the handler. Until then it may reuse it, so `doStartTag` must reset
+   the state of the previous use.
+
+| Constant | Returned by | Meaning | Example |
+| --- | --- | --- | --- |
+| `SKIP_BODY` | `doStartTag`, `doAfterBody` | Do not process the body (again) | `WelcomeTag` without a name |
+| `EVAL_BODY_INCLUDE` | `doStartTag` | Process the body | `WelcomeTag` with a name |
+| `EVAL_BODY_AGAIN` | `doAfterBody` | Process the body once more | `BookStatusTag`, for each further book |
+| `EVAL_PAGE` | `doEndTag` | Continue with the page | All, normally |
+| `SKIP_PAGE` | `doEndTag` | Do not process the rest of the page | `BookStatusTag` with `stopWhenEmpty` |
+
+`TagSupport` has defaults for all methods, so a class overrides only what it needs. `WelcomeTag` has no
+`doAfterBody`, because the default ends the body after one pass.
+
+```jsp
+<bv:bookStatus items="${books}" only="AVAILABLE">
+    <c:out value="${book.title}"/>: ${bookStatus.label}
+</bv:bookStatus>
+```
+
+Expected output: one line for each available book, such as `The Hobbit: Available`.
+
+### Life cycle of a simple tag
+
+1. The server creates a new handler for every use, so no state can remain from an earlier one.
+2. `setJspContext`, `setParent` if there is a surrounding tag, a setter for each attribute, and
+   `setJspBody` if there is a body.
+3. `doTag`, which does everything. `getJspContext()` gives access to the output and the scopes.
+   `getJspBody().invoke(null)` writes the body, as often as the tag calls it.
+
+There are no return constants. A simple tag ends the page by throwing `SkipPageException`.
+
+`MemberGreetingTag` also implements `DynamicAttributes`. It accepts attributes that the TLD does not list:
+
+```jsp
+<bv:memberGreeting member="${sessionScope.currentUser}" class="lead" id="greeting"/>
+```
+
+Expected output: `<p class="lead" id="greeting">Hello, Library Administrator. </p>`
+
+### Tag library descriptor
+
+`WEB-INF/tlds/bookverse.tld` registers the Java handlers. It uses the schema `web-jsptaglibrary_3_1.xsd` of
+Jakarta EE 10, and the tests validate it against this schema.
+
+```xml
+<tag>
+    <name>bookCount</name>
+    <tag-class>com.bookverse.tags.BookCountTag</tag-class>
+    <body-content>scriptless</body-content>
+    <attribute>
+        <name>value</name>
+        <required>true</required>
+        <rtexprvalue>true</rtexprvalue>
+        <type>int</type>
+    </attribute>
+</tag>
+```
+
+- A page that omits a required attribute, or uses an unknown one, does not compile.
+- `rtexprvalue` permits an expression such as `${bookPage.totalBooks}` as value.
+- `dynamic-attributes` permits attributes that are not listed.
+- A page declares the library with its `uri`. The prefix is free: the portal uses `bv`, and the
+  demonstration uses `library`.
+
+### Parent and ancestor tags
+
+```jsp
+<library:category name="Suggestions">
+    <library:book explain="true">Java Programming</library:book>
+    <c:if test="${true}">
+        <library:book explain="true">Web Components</library:book>
+    </c:if>
+</library:category>
+```
+
+Expected output:
+
+```text
+Suggestions
+1. Java Programming (direct parent: CategoryTag)
+2. Web Components (direct parent: IfTag)
+Books in this category: 2
+```
+
+- The server tells every handler its surrounding tag with `setParent`. `getParent()` returns it.
+- `findAncestorWithClass(this, CategoryTag.class)` follows the parents outwards until it finds a handler of
+  this class, or returns null. `BookTag` uses it, so other tags may stand between book and category. It
+  reports an error if there is no category.
+- `getParent()` can only return classic tags. The server wraps a simple tag in a `TagAdapter`, and
+  `getAdaptee()` returns the original.
+
+### Body content types
+
+| Type | Permitted in the body | Tag files | Simple tags | Classic tags | Example |
+| --- | --- | --- | --- | --- | --- |
+| `empty` | Nothing | Yes | Yes | Yes | `currentYear`, `bookCard.tag` |
+| `scriptless` | Text, EL and tags, no Java code | Yes | Yes | Yes | `bookCount`, `welcome.tag` |
+| `tagdependent` | Any text, which the server does not evaluate | Yes | Yes | Yes | `sourceCode` |
+| `JSP` | Everything a page may contain | No | No | Yes | `welcome`, `category`, `book` |
+
+With `${1 + 1}` as body, `scriptless` and `JSP` give `2`, while `tagdependent` gives `${1 + 1}`. Java code
+would be possible with `JSP`, but `web.xml` forbids it in the whole application.
+
 ## Demo accounts
 
 These accounts are created with a new database, **for local academic testing only**. Never deploy the
@@ -456,10 +609,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   broken links, missing files, unlabelled fields and buttons without a function.
   `JspDemoWebTest` checks the results on the demonstration pages, including that users do not see each
   other's session beans. `JstlWebTest` does the same for the JSTL tags, on the demonstration page and in
-  the portal.
+  the portal. `CustomTagTest` compiles small pages with every custom tag, including wrong uses that must
+  not compile.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 08
+## Next: Phase 09
 
 Pending its instructions.

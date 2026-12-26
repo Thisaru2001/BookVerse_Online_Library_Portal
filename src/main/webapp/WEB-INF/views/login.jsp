@@ -2,7 +2,8 @@
 <%-- View of LoginServlet. Model: errors.login --%>
 <t:layout title="Log in">
     <div class="container narrow section">
-        <h1>Log in</h1>
+        <t:pageHeader title="Log in"/>
+        <bv:libraryWelcome>Members reserve books and follow their loans here.</bv:libraryWelcome>
         <form class="card form" method="post" action="<c:url value='/login'/>" data-validate>
             <c:if test="${not empty errors.login}">
                 <p class="alert" role="alert"><t:icon name="alert"/><c:out value="${errors.login}"/></p>

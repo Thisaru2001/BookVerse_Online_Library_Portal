@@ -2,7 +2,7 @@
 <%-- Second page of the forward example, also reached by the redirect of AdminJspDemoServlet --%>
 <c:set var="forwarded" value="${not empty param.sentBy}"/>
 <t:layout title="Forward or redirect" sidebar="true">
-    <h1>${forwarded ? 'Reached by a forward' : 'Reached by a new request'}</h1>
+    <t:pageHeader title="${forwarded ? 'Reached by a forward' : 'Reached by a new request'}"/>
     <p>${forwarded
         ? 'The server passed the same request on. The address in the browser did not change, and request data is still here.'
         : 'The browser was told to ask for this address, so request data from before is gone.'}</p>

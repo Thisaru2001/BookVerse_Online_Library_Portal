@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of ReservationServlet. Model: reservations, booksById --%>
 <t:layout title="My reservations" sidebar="true">
-    <h1>My reservations</h1>
+    <t:pageHeader title="My reservations"/>
     <c:choose>
         <c:when test="${empty reservations}">
             <t:emptyState title="You have not reserved any books yet" icon="bookmark">

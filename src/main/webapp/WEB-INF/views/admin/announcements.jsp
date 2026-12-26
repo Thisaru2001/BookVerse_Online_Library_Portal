@@ -1,10 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminAnnouncementServlet. Model: announcements --%>
 <t:layout title="Manage announcements" sidebar="true">
-    <div class="section__head">
-        <h1>Manage announcements</h1>
+    <t:pageHeader title="Manage announcements">
         <a class="button" href="<c:url value='/admin/announcements?action=new'/>"><t:icon name="plus"/>Write an announcement</a>
-    </div>
+    </t:pageHeader>
     <c:choose>
         <c:when test="${empty announcements}"><t:emptyState title="There are no announcements" icon="megaphone"/></c:when>
         <c:otherwise>

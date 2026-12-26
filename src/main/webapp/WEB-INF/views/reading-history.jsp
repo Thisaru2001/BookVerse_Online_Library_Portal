@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of ReadingHistoryServlet. Model: borrowings, booksById --%>
 <t:layout title="Reading history" sidebar="true">
-    <h1>Reading history</h1>
+    <t:pageHeader title="Reading history"/>
     <c:choose>
         <c:when test="${empty borrowings}"><t:emptyState title="Books you have returned will be listed here" icon="history"/></c:when>
         <c:otherwise>

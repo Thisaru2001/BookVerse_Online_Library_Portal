@@ -2,7 +2,7 @@
 <%-- View of RegisterServlet. Model: member, errors --%>
 <t:layout title="Register">
     <div class="container narrow section">
-        <h1>Create your account</h1>
+        <t:pageHeader title="Create your account"/>
         <form class="card form" method="post" action="<c:url value='/register'/>" data-validate>
             <t:field name="fullName" label="Full name" value="${member.fullName}" required="true" maxlength="100" autocomplete="name"/>
             <t:field name="email" label="Email" type="email" value="${member.email}" required="true" maxlength="254" autocomplete="email"/>

@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminElDemoServlet. Model: book (the first one), books, categories, bookCounts --%>
 <t:layout title="EL operators" sidebar="true">
-    <h1>EL operators</h1>
+    <t:pageHeader title="EL operators"/>
     <p>Every result is computed from the catalogue. In these examples, <code>book</code> is
         <strong><c:out value="${book.title}"/></strong> and <code>books</code> is the first page of the catalogue.</p>
 

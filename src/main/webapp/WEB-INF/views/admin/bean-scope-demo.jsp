@@ -13,7 +13,7 @@
 </jsp:useBean>
 <jsp:useBean id="applicationInfo" class="com.bookverse.beans.ApplicationInfo" scope="application"/>
 <t:layout title="Bean scopes" sidebar="true">
-    <h1>Bean scopes</h1>
+    <t:pageHeader title="Bean scopes"/>
     <p>Reload this page and compare the times: beans in page and request scope are new each time, the others stay.
         In another browser, the session bean differs, but the application bean is the same.</p>
     <table class="card table">

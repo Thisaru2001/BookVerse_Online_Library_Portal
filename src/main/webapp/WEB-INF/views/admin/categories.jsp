@@ -2,7 +2,7 @@
 <%-- View of AdminCategoryServlet. Model: category (in the form), categories, bookCounts, errors --%>
 <c:set var="isNew" value="${category.id == 0}"/>
 <t:layout title="Manage categories" sidebar="true">
-    <h1>Manage categories</h1>
+    <t:pageHeader title="Manage categories"/>
     <form class="card form" method="post" action="<c:url value='/admin/categories'/>" data-validate>
         <h2>${isNew ? 'Add a category' : 'Edit category'}</h2>
         <c:if test="${not isNew}"><input type="hidden" name="id" value="${category.id}"></c:if>

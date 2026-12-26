@@ -60,6 +60,7 @@ public final class WebApp implements BeforeAllCallback {
                 tomcat.setPort(0); // Any free port
                 Context context = tomcat.addWebapp("/bookverse",
                         Path.of("src/main/webapp").toAbsolutePath().toString());
+                context.setTldValidation(true); // Checks our TLD against the Jakarta schema
                 // Lets Tomcat find the annotated servlets, as it would inside the WAR
                 StandardRoot resources = new StandardRoot(context);
                 resources.addPreResources(new DirResourceSet(resources, "/WEB-INF/classes",

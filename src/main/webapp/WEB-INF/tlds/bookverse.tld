@@ -16,6 +16,122 @@
         <body-content>empty</body-content>
     </tag>
 
+    <!-- Classic tags. Only they may use the body content JSP -->
+    <tag>
+        <description>Greets a logged-in user, followed by the body. Without a name, nothing is written</description>
+        <name>welcome</name>
+        <tag-class>com.bookverse.tags.WelcomeTag</tag-class>
+        <body-content>JSP</body-content>
+        <attribute>
+            <description>Name of the user; may be empty</description>
+            <name>name</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>java.lang.String</type>
+        </attribute>
+    </tag>
+    <tag>
+        <description>Repeats the body for each book. Variables in the body: book and bookStatus</description>
+        <name>bookStatus</name>
+        <tag-class>com.bookverse.tags.BookStatusTag</tag-class>
+        <body-content>JSP</body-content>
+        <attribute>
+            <description>The books; null is treated as empty</description>
+            <name>items</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>java.util.Collection</type>
+        </attribute>
+        <attribute>
+            <description>Name of the variable with the book; book by default</description>
+            <name>var</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+            <type>java.lang.String</type>
+        </attribute>
+        <attribute>
+            <description>Name of a BookStatus constant; limits the books to this status</description>
+            <name>only</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>java.lang.String</type>
+        </attribute>
+        <attribute>
+            <description>Whether to skip the rest of the page if there is no book</description>
+            <name>stopWhenEmpty</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>boolean</type>
+        </attribute>
+    </tag>
+    <tag>
+        <description>Numbered list of books, written as book tags in the body</description>
+        <name>category</name>
+        <tag-class>com.bookverse.tags.CategoryTag</tag-class>
+        <body-content>JSP</body-content>
+        <attribute>
+            <description>Heading of the list</description>
+            <name>name</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>java.lang.String</type>
+        </attribute>
+    </tag>
+    <tag>
+        <description>Entry of the surrounding category tag</description>
+        <name>book</name>
+        <tag-class>com.bookverse.tags.BookTag</tag-class>
+        <body-content>JSP</body-content>
+        <attribute>
+            <description>Whether to name the direct parent tag</description>
+            <name>explain</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>boolean</type>
+        </attribute>
+    </tag>
+
+    <!-- Simple tags -->
+    <tag>
+        <description>Welcomes everybody to the library, followed by the body</description>
+        <name>libraryWelcome</name>
+        <tag-class>com.bookverse.tags.LibraryWelcomeTag</tag-class>
+        <body-content>scriptless</body-content>
+    </tag>
+    <tag>
+        <description>Writes a number of books. For 0, the body replaces the text</description>
+        <name>bookCount</name>
+        <tag-class>com.bookverse.tags.BookCountTag</tag-class>
+        <body-content>scriptless</body-content>
+        <attribute>
+            <description>Number of books</description>
+            <name>value</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>int</type>
+        </attribute>
+    </tag>
+    <tag>
+        <description>Paragraph that greets a member, followed by the body. Other attributes are copied to the paragraph</description>
+        <name>memberGreeting</name>
+        <tag-class>com.bookverse.tags.MemberGreetingTag</tag-class>
+        <body-content>scriptless</body-content>
+        <attribute>
+            <description>The member; nothing is written for null</description>
+            <name>member</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+            <type>com.bookverse.beans.MemberBean</type>
+        </attribute>
+        <dynamic-attributes>true</dynamic-attributes>
+    </tag>
+    <tag>
+        <description>Displays the body as source code, without evaluating it</description>
+        <name>sourceCode</name>
+        <tag-class>com.bookverse.tags.SourceCodeTag</tag-class>
+        <body-content>tagdependent</body-content>
+    </tag>
+
     <function>
         <description>Formats a java.time value as a date</description>
         <name>date</name>

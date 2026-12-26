@@ -1,8 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminMemberServlet. Model: members --%>
 <t:layout title="Manage members" sidebar="true">
-    <h1>Manage members</h1>
-    <p class="muted">A deactivated member cannot log in or borrow books. Loans and history are kept.</p>
+    <t:pageHeader title="Manage members" lead="A deactivated member cannot log in or borrow books. Loans and history are kept."/>
     <table class="card table">
         <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Role</th><th scope="col">Since</th><th scope="col">Account</th><th scope="col">Action</th></tr></thead>
         <tbody>

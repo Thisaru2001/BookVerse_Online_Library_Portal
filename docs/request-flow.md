@@ -108,6 +108,7 @@ After a successful POST, each controller redirects to its own route.
 | `/admin/el-demo` | Demonstration | | `AdminElDemoServlet` | `BookService`, `CategoryService` | `admin/el-demo.jsp` |
 | `/admin/bean-scope-demo` | Demonstration | | `AdminBeanScopeDemoServlet` | `BookService` | `admin/bean-scope-demo.jsp` |
 | `/admin/jstl-demo` | Demonstration, `q=`, `copies=` | `redirect` | `AdminJstlDemoServlet` | `BookService`, `MemberService`, `ReservationService` | `admin/jstl-demo.jsp`, `admin/demo/jstl-redirect.jsp` |
+| `/admin/custom-tag-demo` | Demonstration | | `AdminCustomTagDemoServlet` | `BookService`, `CategoryService` | `admin/custom-tag-demo.jsp` |
 
 ## Security
 

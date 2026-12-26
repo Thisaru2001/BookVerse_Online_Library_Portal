@@ -65,7 +65,8 @@ class SiteCrawlerWebTest {
         assertVisited(crawl(admin, "/admin/dashboard"), "/admin/dashboard", "/admin/books",
                 "/admin/categories", "/admin/members", "/admin/reservations",
                 "/admin/borrowings", "/admin/announcements", "/books/details", "/profile",
-                "/admin/jsp-demo", "/admin/el-demo", "/admin/bean-scope-demo", "/admin/jstl-demo");
+                "/admin/jsp-demo", "/admin/el-demo", "/admin/bean-scope-demo", "/admin/jstl-demo",
+                "/admin/custom-tag-demo");
     }
 
     private static void assertVisited(Set<String> visited, String... paths) {

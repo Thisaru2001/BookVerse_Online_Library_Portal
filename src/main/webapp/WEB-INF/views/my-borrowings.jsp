@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of BorrowingServlet. Model: borrowings, booksById --%>
 <t:layout title="My loans" sidebar="true">
-    <h1>My loans</h1>
+    <t:pageHeader title="My loans"/>
     <c:choose>
         <c:when test="${empty borrowings}">
             <t:emptyState title="You have no books on loan" icon="clock">

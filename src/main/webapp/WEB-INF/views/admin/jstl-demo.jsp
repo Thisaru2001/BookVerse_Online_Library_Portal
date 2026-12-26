@@ -3,7 +3,7 @@
 <%-- web.xml already declares the library for every page. It is repeated here to show the declaration --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <t:layout title="JSTL Core tags" sidebar="true">
-    <h1>JSTL Core tags</h1>
+    <t:pageHeader title="JSTL Core tags"/>
     <p>Each example shows its source code and, below it, the result with live data. The library is declared with
         <code>&lt;%@ taglib prefix="c" uri="jakarta.tags.core" %&gt;</code>.</p>
     <c:if test="${param.redirected == 'true'}">

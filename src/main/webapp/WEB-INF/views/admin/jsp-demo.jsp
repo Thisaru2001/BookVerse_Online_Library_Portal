@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminJspDemoServlet. Model: featuredBooks, categories, searchMessage; parameters q and categories --%>
 <t:layout title="JSP objects and actions" sidebar="true">
-    <h1>JSP objects and actions</h1>
+    <t:pageHeader title="JSP objects and actions"/>
     <p>The 11 implicit objects of the Expression Language and the JSP standard actions, used with live data. See also
         <a href="<c:url value='/admin/el-demo'/>">EL operators</a> and <a href="<c:url value='/admin/bean-scope-demo'/>">bean scopes</a>.</p>
 

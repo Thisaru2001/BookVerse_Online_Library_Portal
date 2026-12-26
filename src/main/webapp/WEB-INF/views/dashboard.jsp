@@ -1,12 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of DashboardServlet. Model: borrowings, overdueCount, history, reservations, booksById, recentlyViewed, announcements --%>
 <t:layout title="Dashboard" sidebar="true">
-    <h1>Welcome, <c:out value="${sessionScope.currentUser.fullName}"/></h1>
-    <c:if test="${overdueCount > 0}">
-        <p class="alert" id="overdue-warning"><t:icon name="alert"/>
-            <span>${overdueCount == 1 ? 'One book is' : 'Some books are'} overdue. Please return ${overdueCount == 1 ? 'it' : 'them'} soon: the fine grows every day.
-                <a href="<c:url value='/borrowings'/>">See my loans</a></span></p>
-    </c:if>
+    <t:welcome name="${sessionScope.currentUser.fullName}">
+        <c:if test="${overdueCount > 0}">
+            <p class="alert" id="overdue-warning"><t:icon name="alert"/>
+                <span>${overdueCount == 1 ? 'One book is' : 'Some books are'} overdue. Please return ${overdueCount == 1 ? 'it' : 'them'} soon: the fine grows every day.
+                    <a href="<c:url value='/borrowings'/>">See my loans</a></span></p>
+        </c:if>
+    </t:welcome>
     <div class="stats">
         <t:statCard label="Active reservations" value="${fn:length(reservations)}" icon="bookmark" path="/reservations"/>
         <t:statCard label="Current loans" value="${fn:length(borrowings)}" icon="book" path="/borrowings"/>

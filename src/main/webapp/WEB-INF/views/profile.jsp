@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of ProfileServlet. Model: member, errors --%>
 <t:layout title="Profile" sidebar="true">
-    <h1>Profile</h1>
+    <t:pageHeader title="Profile"/>
     <div class="split">
         <form class="card form" method="post" action="<c:url value='/profile'/>" data-validate>
             <h2>Your details</h2>

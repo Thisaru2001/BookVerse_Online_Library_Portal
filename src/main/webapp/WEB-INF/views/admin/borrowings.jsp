@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminBorrowingServlet. Model: borrowings, booksById, membersById, books, members --%>
 <t:layout title="Manage loans" sidebar="true">
-    <h1>Manage loans</h1>
+    <t:pageHeader title="Manage loans"/>
     <form class="card toolbar" method="post" action="<c:url value='/admin/borrowings'/>" data-validate>
         <t:field name="memberId" label="Member" type="select" required="true">
             <option value="">Choose a member</option>

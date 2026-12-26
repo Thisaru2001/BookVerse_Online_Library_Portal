@@ -2,7 +2,7 @@
 <%-- View of AnnouncementServlet. Model: announcements. Public; logged-in users also see their menu --%>
 <t:layout title="Announcements" sidebar="true">
     <div class="${empty sessionScope.currentUser ? 'container section' : ''}">
-        <h1>Announcements</h1>
+        <t:pageHeader title="Announcements"/>
         <c:choose>
             <c:when test="${empty announcements}"><t:emptyState title="There are no announcements" icon="megaphone"/></c:when>
             <c:otherwise>

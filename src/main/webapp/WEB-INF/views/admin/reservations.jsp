@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%-- View of AdminReservationServlet. Model: reservations, booksById, membersById --%>
 <t:layout title="Manage reservations" sidebar="true">
-    <h1>Manage reservations</h1>
+    <t:pageHeader title="Manage reservations"/>
     <nav class="tabs" aria-label="Filter">
         <a href="<c:url value='/admin/reservations'/>" ${param.pending == 'true' ? '' : 'aria-current="page"'}>All</a>
         <a href="<c:url value='/admin/reservations?pending=true'/>" ${param.pending == 'true' ? 'aria-current="page"' : ''}>Pending</a>

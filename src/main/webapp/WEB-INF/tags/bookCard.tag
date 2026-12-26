@@ -8,6 +8,6 @@
         <p class="eyebrow"><c:out value="${book.category}"/></p>
         <h3><a href="<c:url value='/books/details'><c:param name='id' value='${book.id}'/></c:url>"><c:out value="${book.title}"/></a></h3>
         <p class="muted"><c:out value="${book.author}"/></p>
-        <t:availability book="${book}"/>
+        <t:bookStatus book="${book}"/>
     </div>
 </article>
