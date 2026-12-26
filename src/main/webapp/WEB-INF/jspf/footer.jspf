@@ -1,7 +1,8 @@
 <%-- Site footer, included by layout.tag --%>
 <footer class="site-footer">
     <div class="container site-footer__inner">
-        <p>&copy; <bv:currentYear/> BookVerse Online Library Portal</p>
+        <p>&copy; <bv:currentYear/> <c:out value="${applicationScope.applicationInfo.name}"/></p>
+        <p>Library desk: <c:out value="${initParam['library.openingHours']}"/></p>
         <nav aria-label="Footer">
             <a href="<c:url value='/books'/>">Catalogue</a>
             <a href="<c:url value='/announcements'/>">Announcements</a>

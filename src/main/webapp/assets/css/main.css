@@ -1069,6 +1069,71 @@ label {
     white-space: pre-line;
 }
 
+/* ===== JSP demonstrations ===== */
+.sidebar__heading {
+    margin: 0.75rem 0 0.25rem;
+    padding: 0.75rem 0.75rem 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+code,
+.code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.875rem;
+}
+
+.code {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border-radius: var(--radius-small);
+    background: var(--navy);
+    color: #e6edf8;
+    line-height: 1.5;
+    overflow-x: auto;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.table + .muted {
+    margin-top: 1rem;
+}
+
+/* Keeps date and time in one piece each */
+.timestamp {
+    display: inline-block;
+    min-width: 7rem;
+}
+
+.table--demo {
+    margin-bottom: 2rem;
+    table-layout: fixed;
+}
+
+.demo-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.checkbox-group legend {
+    padding: 0;
+    font-weight: 600;
+}
+
 /* ===== Smaller screens ===== */
 @media (max-width: 56rem) {
     .js .menu-toggle {

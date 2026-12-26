@@ -1,5 +1,6 @@
 package com.bookverse.listener;
 
+import com.bookverse.beans.ApplicationInfo;
 import com.bookverse.dao.DatabaseConnection;
 import com.bookverse.service.ServiceRegistry;
 import com.bookverse.util.AppConfig;
@@ -14,6 +15,8 @@ import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -43,6 +46,8 @@ public class AppContextListener implements ServletContextListener {
 
         ServletContext context = event.getServletContext();
         context.setAttribute(ServiceRegistry.class.getName(), services);
+        // Read by pages as ${applicationScope.applicationInfo}
+        context.setAttribute("applicationInfo", applicationInfo(config));
         startMaintenance(services);
 
         LOG.info("{} {} started at context path '{}' (database available: {})",
@@ -60,6 +65,17 @@ public class AppContextListener implements ServletContextListener {
         }
         deregisterDrivers();
         LOG.info("BookVerse stopped");
+    }
+
+    private static ApplicationInfo applicationInfo(AppConfig config) {
+        ApplicationInfo info = new ApplicationInfo();
+        info.setName(config.get("app.name"));
+        info.setVersion(config.get("app.version"));
+        info.setLoanDays(config.getInt("library.loan.days"));
+        info.setHoldDays(config.getInt("library.reservation.holdDays"));
+        info.setDailyFine(config.getDecimal("library.fine.dailyRate"));
+        info.setStartedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
+        return info;
     }
 
     private void startMaintenance(ServiceRegistry services) {

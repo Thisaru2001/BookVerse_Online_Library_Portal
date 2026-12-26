@@ -70,8 +70,13 @@ final class Browser {
         return post("/login", "email", email, "password", password);
     }
 
-    Page get(String path) throws IOException, InterruptedException {
-        return send(HttpRequest.newBuilder(uri(path)).GET());
+    /** Requests a page; headers are given as name, value, name, value and so on. */
+    Page get(String path, String... headers) throws IOException, InterruptedException {
+        HttpRequest.Builder request = HttpRequest.newBuilder(uri(path)).GET();
+        for (int i = 0; i < headers.length; i += 2) {
+            request.header(headers[i], headers[i + 1]);
+        }
+        return send(request);
     }
 
     /** Submits a form; the fields are given as name, value, name, value and so on. */

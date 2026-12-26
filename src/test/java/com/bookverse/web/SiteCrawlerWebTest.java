@@ -27,7 +27,8 @@ class SiteCrawlerWebTest {
     private static final String CONTEXT = "/bookverse";
     private static final Set<String> FORM_TARGETS = Set.of("/login", "/register", "/logout",
             "/profile", "/reservations", "/books/search", "/admin/books", "/admin/categories",
-            "/admin/members", "/admin/reservations", "/admin/borrowings", "/admin/announcements");
+            "/admin/members", "/admin/reservations", "/admin/borrowings", "/admin/announcements",
+            "/admin/jsp-demo");
 
     private final Set<String> checkedResources = new HashSet<>();
 
@@ -63,7 +64,8 @@ class SiteCrawlerWebTest {
 
         assertVisited(crawl(admin, "/admin/dashboard"), "/admin/dashboard", "/admin/books",
                 "/admin/categories", "/admin/members", "/admin/reservations",
-                "/admin/borrowings", "/admin/announcements", "/books/details", "/profile");
+                "/admin/borrowings", "/admin/announcements", "/books/details", "/profile",
+                "/admin/jsp-demo", "/admin/el-demo", "/admin/bean-scope-demo");
     }
 
     private static void assertVisited(Set<String> visited, String... paths) {
@@ -81,7 +83,7 @@ class SiteCrawlerWebTest {
             assertEquals(200, page.status(), path);
             checkPage(browser, path, page.body());
             for (String link : all(page.body(), "<a [^>]*href=\"([^\"]*)\"")) {
-                String target = link.replace("&amp;", "&");
+                String target = link.replace("&amp;", "&").replaceFirst("(?<=.)#.*", "");
                 if (target.equals("#main-content")) {
                     continue;
                 }
@@ -96,8 +98,10 @@ class SiteCrawlerWebTest {
     }
 
     private void checkPage(Browser browser, String path, String html) throws Exception {
+        // The demonstrations show source code on purpose
+        String withoutCode = html.replaceAll("(?s)<(pre|code)[ >].*?</\\1>", "");
         for (String unprocessed : List.of("${", "<c:", "<t:", "<bv:", "<fmt:", "<jsp:")) {
-            assertFalse(html.contains(unprocessed), path + " contains " + unprocessed);
+            assertFalse(withoutCode.contains(unprocessed), path + " contains " + unprocessed);
         }
         assertEquals(1, all(html, "(<h1)[ >]").size(), path + " needs one h1");
         assertEquals(1, all(html, "(<main)[ >]").size(), path + " needs one main");

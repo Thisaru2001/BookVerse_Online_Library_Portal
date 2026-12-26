@@ -4,8 +4,8 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 to 05 are complete** (foundation, model layer, database and services, controllers,
-user interface).
+**Status: Phases 01 to 06 are complete** (foundation, model layer, database and services, controllers,
+user interface, Expression Language and standard actions).
 
 ## Technology
 
@@ -185,6 +185,156 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 
 Scriptlets are disabled by `scripting-invalid` in `web.xml`: a JSP that contains one fails to compile.
 
+## Expression Language and JSP standard actions
+
+Three pages for administrators demonstrate these features with live data. Log in as administrator and
+use the links under "JSP demonstrations" in the side menu.
+
+| Page | Controller | Shows |
+| --- | --- | --- |
+| `/admin/jsp-demo` | `AdminJspDemoServlet` | The 11 implicit objects and the seven standard actions |
+| `/admin/el-demo` | `AdminElDemoServlet` | Property access, operators, texts and collections |
+| `/admin/bean-scope-demo` | `AdminBeanScopeDemoServlet` | The four bean scopes; include directive and `jsp:include` |
+
+The expected outputs below are for the demo data and the administrator account.
+
+### EL implicit objects
+
+| Object | Contains | Example | Expected output |
+| --- | --- | --- | --- |
+| `pageScope` | Attributes of the current page | `${pageScope.pageHeading}` | `Implicit objects` |
+| `requestScope` | Attributes of the current request | `${requestScope.searchMessage}` | `No search yet`, or `Books found: 6` |
+| `sessionScope` | Attributes of the user's session | `${sessionScope.currentUser.fullName}` | `Library Administrator` |
+| `applicationScope` | Attributes shared by all users | `${applicationScope.applicationInfo.name}` | `BookVerse Online Library Portal` |
+| `param` | First value of each request parameter | `${param.q}` | `java` for `?q=java` |
+| `paramValues` | All values of each parameter | `${fn:join(paramValues.categories, ', ')}` | `Fantasy, Fiction` if both are chosen |
+| `header` | First value of each request header | `${header['User-Agent']}` | `Mozilla/5.0 ...` |
+| `headerValues` | All values of each header | `${fn:join(headerValues['Accept-Language'], ' \| ')}` | `en-US,en;q=0.9` |
+| `cookie` | Cookies sent by the browser | `${cookie.jspDemoLastVisit.value}` | `2026-01-15T10:30:00`; nothing on the first visit |
+| `initParam` | Context parameters of `web.xml` | `${initParam['library.openingHours']}` | `Monday to Friday, 9:00 to 17:00` |
+| `pageContext` | Request, response, session and servlet context | `${pageContext.request.method}` | `GET` |
+
+An expression without a scope, such as `${book}`, searches page, request, session and application scope
+in this order. EL does not escape HTML, so the pages write texts with `<c:out>`. They never show the
+session id, cookie headers, email addresses or password hashes.
+
+### EL operators
+
+The examples use a book with the title `!Demo` in the category `Science`, published in 1999, with 3 of 3
+copies available and no cover image. `JspDemoWebTest` creates it and checks these results.
+
+| Kind | Operators | Example | Expected output |
+| --- | --- | --- | --- |
+| Property access | `.` | `${book.title}` | `!Demo` |
+| Property access | `[]` | `${book['title']}` | `!Demo` |
+| Arithmetic | `+` `-` `*` | `${book.totalCopies + 1}` | `4` |
+| Arithmetic | `/` or `div` | `${book.totalCopies / 2}` | `1.5` |
+| Arithmetic | `%` or `mod` | `${book.totalCopies % 2}` | `1` |
+| Relational | `==` `!=` or `eq` `ne` | `${book.category != 'History'}` | `true` |
+| Relational | `<` `>` `<=` `>=` or `lt` `gt` `le` `ge` | `${book.publicationYear < 2000}` | `true` |
+| Logical | `&&` `\|\|` `!` or `and` `or` `not` | `${not book.available}` | `false` |
+| Empty | `empty` | `${empty book.coverImage}` | `true` |
+| Conditional | `? :` | `${book.available ? 'Can be borrowed' : 'Please wait'}` | `Can be borrowed` |
+| Joining texts | `+=` | `${book.title += ' by ' += book.author}` | `!Demo by` and the author |
+| List element | `[]` | `${books[0].title}` | `!Demo` |
+| Map value | `[]` | `${bookCounts[categories[0].id]}` | Number of books in the first category |
+
+Brackets are needed when a name is in a variable (`${book[property]}`) or contains special characters
+(`${header['User-Agent']}`).
+
+### Standard actions
+
+| Action | Purpose | Used in |
+| --- | --- | --- |
+| `jsp:useBean` | Finds a bean in a scope, or creates it | `admin/jsp-demo.jsp`, `admin/bean-scope-demo.jsp` |
+| `jsp:setProperty` | Sets a property from a value or a request parameter | The same pages |
+| `jsp:getProperty` | Writes a property, without escaping HTML | The same pages |
+| `jsp:include` | Runs another page and inserts its output | `admin/jsp-demo.jsp`, including `admin/demo/book-line.jsp` |
+| `jsp:forward` | Passes the request on to another page | `admin/demo/forward-source.jsp` |
+| `jsp:param` | Adds a parameter to an include or forward | The two pages above |
+| `jsp:attribute` | Gives an attribute of the surrounding action a longer value | `admin/jsp-demo.jsp`, for `jsp:setProperty` and the custom tag `t:demoPanel` |
+
+```jsp
+<jsp:useBean id="suggestion" class="com.bookverse.beans.BookBean" scope="page"/>
+<jsp:setProperty name="suggestion" property="title" value="Untitled suggestion"/>
+<jsp:setProperty name="suggestion" property="title" param="q"/>
+<jsp:setProperty name="suggestion" property="totalCopies" value="2"/>
+<jsp:setProperty name="suggestion" property="description">
+    <jsp:attribute name="value">Suggested by ${sessionScope.currentUser.fullName}</jsp:attribute>
+</jsp:setProperty>
+<c:out value="${suggestion.title}"/>, <jsp:getProperty name="suggestion" property="totalCopies"/>,
+<c:out value="${suggestion.description}"/>
+```
+
+Expected output of the last two lines: `Untitled suggestion, 2, Suggested by Library Administrator`. With
+`?q=Dune`, the title is `Dune`.
+
+The application avoids `property="*"`, which copies every parameter with a matching name. A visitor could
+set properties that the form does not offer, such as the role of a member.
+
+### Bean scopes
+
+| Scope | Lifetime | Example | Suitable for |
+| --- | --- | --- | --- |
+| `page` | The current JSP page | `pageBook` | Intermediate values of one page |
+| `request` | One request with its forwards and includes | `requestBook` | Data a servlet passes to its view |
+| `session` | One user, from login to logout | `sessionReader` | The logged-in user |
+| `application` | All users, while the application runs | `applicationInfo` | Library rules; never data of members |
+
+```jsp
+<jsp:useBean id="sessionReader" class="com.bookverse.beans.MemberBean" scope="session">
+    <jsp:setProperty name="sessionReader" property="createdAt" value="${now}"/>
+</jsp:useBean>
+${sessionScope.sessionReader.createdAt}
+```
+
+Expected output: the time of the first visit in this session. Reloading does not change it, because the
+body of `jsp:useBean` runs only when the bean is created. Another user gets another bean.
+
+`applicationInfo` is created by `AppContextListener`. The footer and the pages for loans and reservations
+use it as well.
+
+### Include directive or `jsp:include`
+
+| | `<%@ include file="..." %>` | `<jsp:include page="..."/>` |
+| --- | --- | --- |
+| When | Once, when the page is compiled | On every request |
+| What | The source code is copied into the page | The other page runs, its output is inserted |
+| Page scope | Shared | Separate |
+| Parameters, path chosen at runtime | No | Yes |
+| Used for | Header, sidebar, messages, footer | One line per book in `/admin/jsp-demo` |
+
+`/admin/bean-scope-demo` includes `scope-probe.jsp` in both ways. Expected output of its first line:
+
+```text
+Include directive:  Page scope: visible
+jsp:include:        Page scope: not visible
+```
+
+### Forward or redirect
+
+| | Forward | Redirect |
+| --- | --- | --- |
+| Performed by | The server | The browser, which sends a second request |
+| Address in the browser | Unchanged | The new one |
+| Request attributes | Kept | Lost |
+| Target | A page or servlet of this application, also below `WEB-INF` | Any address |
+| Used for | Showing the view of a servlet | After a successful form submission |
+
+```jsp
+<jsp:forward page="/WEB-INF/views/admin/demo/forward-target.jsp">
+    <jsp:param name="sentBy" value="forward-source.jsp"/>
+</jsp:forward>
+```
+
+Expected output of `forward-target.jsp`, reached by the buttons on `/admin/jsp-demo`:
+
+| Expression | After the forward | After the redirect |
+| --- | --- | --- |
+| `${param.sentBy}` | `forward-source.jsp` | `(empty)` |
+| `${requestScope.servletNote}` | `Set by the servlet in request scope` | `(empty)` |
+| `${pageScope.pageNote}` | `(empty)` | `(empty)` |
+
 ## Demo accounts
 
 These accounts are created with a new database, **for local academic testing only**. Never deploy the
@@ -222,9 +372,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   registration, access control, search, reservations, loans, administration and invalid requests.
   `SiteCrawlerWebTest` follows every link as visitor, member and administrator, and checks each page for
   broken links, missing files, unlabelled fields and buttons without a function.
+  `JspDemoWebTest` checks the results on the demonstration pages, including that users do not see each
+  other's session beans.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 06
+## Next: Phase 07
 
 Pending its instructions.

@@ -104,6 +104,9 @@ After a successful POST, each controller redirects to its own route.
 | `/admin/reservations` | List, `pending=true` | `approve`, `reject` | `AdminReservationServlet` | `ReservationService`, `BookService`, `MemberService` | `admin/reservations.jsp` |
 | `/admin/borrowings` | List, `overdue=true` | `borrow`, `return` | `AdminBorrowingServlet` | `BorrowingService`, `BookService`, `MemberService` | `admin/borrowings.jsp` |
 | `/admin/announcements` | List, `action=new`, `action=edit&id=` | `create`, `update`, `delete` | `AdminAnnouncementServlet` | `AnnouncementService` | `admin/announcements.jsp`, `admin/announcement-form.jsp` |
+| `/admin/jsp-demo` | Demonstration, `example=forward`, `example=result` | `redirect` | `AdminJspDemoServlet` | `BookService`, `CategoryService` | `admin/jsp-demo.jsp`, `admin/demo/*.jsp` |
+| `/admin/el-demo` | Demonstration | | `AdminElDemoServlet` | `BookService`, `CategoryService` | `admin/el-demo.jsp` |
+| `/admin/bean-scope-demo` | Demonstration | | `AdminBeanScopeDemoServlet` | `BookService` | `admin/bean-scope-demo.jsp` |
 
 ## Security
 

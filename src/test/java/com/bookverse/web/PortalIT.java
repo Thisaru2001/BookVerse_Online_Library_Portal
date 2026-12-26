@@ -3,12 +3,14 @@ package com.bookverse.web;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Year;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,7 +71,7 @@ class PortalIT {
 
     @Test
     void viewsAreNotDirectlyAccessible() throws Exception {
-        assertEquals(404, send("GET", "/WEB-INF/views/home.jsp").statusCode());
+        assertEquals(404, send("GET", "/WEB-INF/views/index.jsp").statusCode());
     }
 
     @Test
@@ -89,6 +91,31 @@ class PortalIT {
                 response.headers().firstValue("Location").orElseThrow());
         String cookie = response.headers().firstValue("Set-Cookie").orElseThrow();
         assertTrue(cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax"), cookie);
+    }
+
+    @Test
+    void demonstrationsWorkInThePackagedApplication() throws Exception {
+        HttpClient admin = HttpClient.newBuilder().cookieHandler(new CookieManager())
+                .followRedirects(HttpClient.Redirect.NORMAL).build();
+        admin.send(HttpRequest.newBuilder(URI.create(BASE_URL + "/login"))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "email=admin%40bookverse.test&password=Admin%40123"))
+                .build(), HttpResponse.BodyHandlers.ofString());
+        Map<String, String> expected = Map.of(
+                "/admin/jsp-demo", "Suggested by Library Administrator",
+                "/admin/jsp-demo?example=forward", "Reached by a forward",
+                "/admin/el-demo", "30.00",
+                "/admin/bean-scope-demo", "Page scope: not visible");
+        for (Map.Entry<String, String> page : expected.entrySet()) {
+            HttpResponse<String> response = admin.send(
+                    HttpRequest.newBuilder(URI.create(BASE_URL + page.getKey()))
+                            .timeout(Duration.ofSeconds(30)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode(), page.getKey());
+            assertTrue(response.body().contains(page.getValue()), response.body());
+        }
     }
 
     @Test

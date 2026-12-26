@@ -11,6 +11,10 @@
                 <t:navLink path="/admin/borrowings" label="Loans" icon="clock"/>
                 <t:navLink path="/admin/announcements" label="Announcements" icon="megaphone"/>
                 <t:navLink path="/profile" label="Profile" icon="user"/>
+                <p class="sidebar__heading">JSP demonstrations</p>
+                <t:navLink path="/admin/jsp-demo" label="Objects and actions" icon="code"/>
+                <t:navLink path="/admin/el-demo" label="EL operators" icon="code"/>
+                <t:navLink path="/admin/bean-scope-demo" label="Bean scopes" icon="code"/>
             </nav>
         </c:when>
         <c:otherwise>

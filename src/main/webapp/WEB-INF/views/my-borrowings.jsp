@@ -10,7 +10,7 @@
             </t:emptyState>
         </c:when>
         <c:otherwise>
-            <p class="muted">Please return books at the library desk. The fine of an overdue book grows every day until then.</p>
+            <p class="muted">You can keep a book for ${applicationScope.applicationInfo.loanDays} days. Each day after the due date costs ${applicationScope.applicationInfo.dailyFine}, until you return the book at the library desk.</p>
             <table class="card table">
                 <thead><tr><th scope="col">Book</th><th scope="col">Borrowed</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Fine so far</th></tr></thead>
                 <tbody>
