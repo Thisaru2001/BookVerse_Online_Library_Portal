@@ -73,6 +73,25 @@ class PortalIT {
     }
 
     @Test
+    void demoMemberCanLogIn() throws Exception {
+        HttpRequest login = HttpRequest.newBuilder(URI.create(BASE_URL + "/login"))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "email=nimal%40bookverse.test&password=Member%40123"))
+                .build();
+        // Without a cookie store the redirect to the dashboard would not be authenticated
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(login, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(302, response.statusCode());
+        assertEquals("/bookverse/dashboard",
+                response.headers().firstValue("Location").orElseThrow());
+        String cookie = response.headers().firstValue("Set-Cookie").orElseThrow();
+        assertTrue(cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax"), cookie);
+    }
+
+    @Test
     void staticAssetsAreServed() throws Exception {
         assertEquals(200, send("GET", "/assets/css/main.css").statusCode());
         assertEquals(200, send("GET", "/assets/js/main.js").statusCode());

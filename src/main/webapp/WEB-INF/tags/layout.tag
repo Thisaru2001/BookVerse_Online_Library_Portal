@@ -1,4 +1,5 @@
 <%@ tag description="Common page layout: head, header, main content and footer" pageEncoding="UTF-8" body-content="scriptless" %>
+<%@ tag import="com.bookverse.model.UserRole" %>
 <%@ attribute name="title" required="true" description="Page title shown in the browser tab" %>
 <%-- The include-prelude of web.xml applies to JSP pages only, so a tag file declares its own libraries --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
@@ -20,12 +21,32 @@
             <img src="<c:url value='/assets/images/logo.svg'/>" alt="" width="32" height="32">
             BookVerse
         </a>
-        <nav aria-label="Main navigation">
+        <nav class="site-nav" aria-label="Main navigation">
             <a class="nav-link" href="<c:url value='/home'/>">Home</a>
+            <a class="nav-link" href="<c:url value='/books'/>">Books</a>
+            <a class="nav-link" href="<c:url value='/announcements'/>">Announcements</a>
+            <c:choose>
+                <c:when test="${empty sessionScope.currentUser}">
+                    <a class="nav-link" href="<c:url value='/login'/>">Log in</a>
+                    <a class="nav-link" href="<c:url value='/register'/>">Register</a>
+                </c:when>
+                <c:otherwise>
+                    <c:url var="dashboardUrl" value="${sessionScope.currentUser.role == UserRole.ADMIN.name() ? '/admin/dashboard' : '/dashboard'}"/>
+                    <a class="nav-link" href="${dashboardUrl}">Dashboard</a>
+                    <form method="post" action="<c:url value='/logout'/>">
+                        <button class="link-button">Log out</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
         </nav>
     </div>
 </header>
 <main class="container">
+    <c:if test="${not empty requestScope.flash}">
+        <p class="message ${requestScope.flash.error ? 'message--error' : 'message--ok'}" role="status">
+            <c:out value="${requestScope.flash.text}"/>
+        </p>
+    </c:if>
     <jsp:doBody/>
 </main>
 <footer class="site-footer">

@@ -45,7 +45,7 @@ public final class ReservationService {
 
     /** Creates a pending reservation for the acting member. */
     public ReservationBean reserve(MemberBean actor, int bookId) {
-        int memberId = access.requireActive(actor).getId();
+        int memberId = access.requireMember(actor).getId();
         return transactions.inTransaction(() -> {
             // The lock makes two simultaneous requests wait for each other, so that the
             // second one sees the reservation made by the first
@@ -84,9 +84,25 @@ public final class ReservationService {
         return reservations.findReservationsByMember(memberId);
     }
 
+    /** Returns the member's reservations that are pending or approved. */
+    public List<ReservationBean> getActiveReservations(MemberBean actor, int memberId) {
+        return getReservationsByMember(actor, memberId).stream()
+                .filter(reservation ->
+                        ReservationStatus.valueOf(reservation.getStatus()).isActive())
+                .toList();
+    }
+
     public List<ReservationBean> getAllReservations(MemberBean actor) {
         access.requireAdmin(actor);
         return reservations.findAll();
+    }
+
+    /** Returns the reservations that wait for a decision. */
+    public List<ReservationBean> getPendingReservations(MemberBean actor) {
+        return getAllReservations(actor).stream()
+                .filter(reservation ->
+                        ReservationStatus.PENDING.name().equals(reservation.getStatus()))
+                .toList();
     }
 
     /** Expires reservations that were not collected in time. Called regularly by the system. */

@@ -33,6 +33,15 @@ final class AccessControl {
         }
     }
 
+    /** Requires the member role: administrators manage the library but do not use it as members. */
+    MemberBean requireMember(MemberBean actor) {
+        MemberBean current = requireActive(actor);
+        if (isAdmin(current)) {
+            throw new AccessDeniedException("Only members may do this");
+        }
+        return current;
+    }
+
     /** Requires that members act for themselves; administrators may act for anyone. */
     void requireSelfOrAdmin(MemberBean actor, int memberId) {
         MemberBean current = requireActive(actor);

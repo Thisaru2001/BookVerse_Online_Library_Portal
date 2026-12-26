@@ -14,9 +14,13 @@ import com.bookverse.repository.ReservationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** The catalogue: searchable by everyone, managed by administrators. */
 public final class BookService {
@@ -53,15 +57,25 @@ public final class BookService {
         return books.findById(id).orElseThrow(BookService::notFound);
     }
 
-    /** Searches title, author, ISBN and category; a blank keyword returns every book. */
-    public List<BookBean> searchBooks(String keyword) {
-        return isBlank(keyword) ? books.findAll() : books.searchBooks(keyword.strip());
+    /** Returns the books with these ids by id, to show titles next to loans or reservations. */
+    public Map<Integer, BookBean> getBooksById(Collection<Integer> ids) {
+        return books.findByIds(Set.copyOf(ids)).stream()
+                .collect(Collectors.toMap(BookBean::getId, Function.identity()));
     }
 
-    /** Like {@link #searchBooks}, limited to books that can be borrowed now. */
+    /** Searches title, author, ISBN and category; a blank keyword returns every book. */
+    public List<BookBean> searchBooks(String keyword) {
+        return searchBooks(keyword, null, false);
+    }
+
+    /** Like {@link #searchBooks(String)}, limited to books that can be borrowed now. */
     public List<BookBean> searchAvailableBooks(String keyword) {
-        return isBlank(keyword)
-                ? books.findAvailableBooks() : books.searchAvailableBooks(keyword.strip());
+        return searchBooks(keyword, null, true);
+    }
+
+    /** Searches by keyword within one category; blank or null means no restriction. */
+    public List<BookBean> searchBooks(String keyword, String category, boolean availableOnly) {
+        return books.searchBooks(orEmpty(keyword), orEmpty(category), availableOnly);
     }
 
     /** Adds a book, of which all copies are available at first. */
@@ -141,8 +155,8 @@ public final class BookService {
         }
     }
 
-    private static boolean isBlank(String keyword) {
-        return keyword == null || keyword.isBlank();
+    private static String orEmpty(String text) {
+        return text == null ? "" : text.strip();
     }
 
     private static NotFoundException notFound() {

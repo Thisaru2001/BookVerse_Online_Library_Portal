@@ -8,6 +8,7 @@ import com.bookverse.exception.BusinessRuleException;
 import com.bookverse.exception.NotFoundException;
 import com.bookverse.model.BorrowingStatus;
 import com.bookverse.model.ReservationStatus;
+import com.bookverse.model.UserRole;
 import com.bookverse.repository.BookRepository;
 import com.bookverse.repository.BorrowingRepository;
 import com.bookverse.repository.MemberRepository;
@@ -60,8 +61,10 @@ public final class BorrowingService {
     public BorrowingBean borrowBook(MemberBean actor, int memberId, int bookId) {
         access.requireSelfOrAdmin(actor, memberId);
         return transactions.inTransaction(() -> {
-            members.findById(memberId).filter(MemberBean::isActive).orElseThrow(
-                    () -> new BusinessRuleException("The member's account is not active"));
+            members.findById(memberId).filter(MemberBean::isActive)
+                    .filter(member -> UserRole.MEMBER.name().equals(member.getRole()))
+                    .orElseThrow(() -> new BusinessRuleException(
+                            "Books are lent only to members with an active account"));
             books.findByIdForUpdate(bookId)
                     .orElseThrow(() -> new NotFoundException("Book not found"));
 
@@ -121,6 +124,18 @@ public final class BorrowingService {
     public List<BorrowingBean> getBorrowingsByMember(MemberBean actor, int memberId) {
         access.requireSelfOrAdmin(actor, memberId);
         return upToDate(borrowings.findBorrowingsByMember(memberId));
+    }
+
+    /** Returns the books the member has at the moment. */
+    public List<BorrowingBean> getCurrentBorrowings(MemberBean actor, int memberId) {
+        return getBorrowingsByMember(actor, memberId).stream()
+                .filter(loan -> loan.getReturnDate() == null).toList();
+    }
+
+    /** Returns the loans the member has finished. */
+    public List<BorrowingBean> getReadingHistory(MemberBean actor, int memberId) {
+        return getBorrowingsByMember(actor, memberId).stream()
+                .filter(loan -> loan.getReturnDate() != null).toList();
     }
 
     public List<BorrowingBean> getAllBorrowings(MemberBean actor) {

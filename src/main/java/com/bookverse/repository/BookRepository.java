@@ -2,6 +2,7 @@ package com.bookverse.repository;
 
 import com.bookverse.beans.BookBean;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,13 +11,18 @@ public interface BookRepository extends CrudRepository<BookBean> {
 
     Optional<BookBean> findByIsbn(String isbn);
 
-    /** Finds books whose title, author, ISBN or category contains the keyword, ignoring case. */
-    List<BookBean> searchBooks(String keyword);
-
-    /** Like {@link #searchBooks}, limited to books with an available copy. */
-    List<BookBean> searchAvailableBooks(String keyword);
+    /**
+     * Finds books whose title, author, ISBN or category contains the keyword, ignoring case.
+     *
+     * @param keyword       the text to look for; empty for any book
+     * @param category      the exact name of a category; empty for all categories
+     * @param availableOnly whether to leave out books without an available copy
+     */
+    List<BookBean> searchBooks(String keyword, String category, boolean availableOnly);
 
     List<BookBean> findAvailableBooks();
+
+    List<BookBean> findByIds(Collection<Integer> ids);
 
     /**
      * Reads a book and locks it until the current transaction ends. Operations that change

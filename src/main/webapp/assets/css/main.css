@@ -132,3 +132,79 @@ a {
     color: var(--muted);
     font-size: 0.875rem;
 }
+
+/* Basic styles of the placeholder pages */
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.message {
+    padding: 0.75rem 1rem;
+    border: 1px solid currentcolor;
+    border-radius: 0.5rem;
+    background: var(--surface);
+}
+
+.message--ok {
+    color: var(--ok);
+}
+
+.message--error,
+.field__error {
+    color: var(--error);
+}
+
+.form,
+.field {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.form {
+    max-width: 32rem;
+    gap: 1rem;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+}
+
+th,
+td {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    text-align: left;
+}
+
+article.card {
+    margin-bottom: 1rem;
+}

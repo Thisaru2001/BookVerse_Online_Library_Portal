@@ -7,6 +7,7 @@ import com.bookverse.repository.MemberRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,6 +40,13 @@ public final class JdbcMemberRepository implements MemberRepository {
     public Optional<MemberBean> findByEmail(String email) {
         return jdbc.queryOne(SELECT + "WHERE email = ?", JdbcMemberRepository::map,
                 normalize(email));
+    }
+
+    @Override
+    public List<MemberBean> findByIds(Collection<Integer> ids) {
+        return ids.isEmpty() ? List.of() : jdbc.query(
+                SELECT + "WHERE id IN (" + JdbcExecutor.placeholders(ids.size()) + ")",
+                JdbcMemberRepository::map, ids.toArray());
     }
 
     @Override

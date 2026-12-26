@@ -6,6 +6,7 @@ import com.bookverse.repository.BookRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -26,7 +27,6 @@ public final class JdbcBookRepository implements BookRepository {
             (LOWER(b.title) LIKE ? ESCAPE '!' OR LOWER(b.author) LIKE ? ESCAPE '!'
              OR LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(b.isbn) LIKE ? ESCAPE '!')
             """;
-    private static final String IS_AVAILABLE = "b.available_copies > 0 ";
     private static final String ORDER = "ORDER BY b.title, b.id";
 
     private final JdbcExecutor jdbc;
@@ -53,23 +53,24 @@ public final class JdbcBookRepository implements BookRepository {
 
     @Override
     public List<BookBean> findAvailableBooks() {
-        return jdbc.query(SELECT + "WHERE " + IS_AVAILABLE + ORDER, JdbcBookRepository::map);
+        return jdbc.query(SELECT + "WHERE b.available_copies > 0 " + ORDER, JdbcBookRepository::map);
     }
 
     @Override
-    public List<BookBean> searchBooks(String keyword) {
-        return search("WHERE " + MATCHES_KEYWORD, keyword);
-    }
-
-    @Override
-    public List<BookBean> searchAvailableBooks(String keyword) {
-        return search("WHERE " + IS_AVAILABLE + "AND " + MATCHES_KEYWORD, keyword);
-    }
-
-    private List<BookBean> search(String condition, String keyword) {
+    public List<BookBean> searchBooks(String keyword, String category, boolean availableOnly) {
         String text = containing(keyword);
-        return jdbc.query(SELECT + condition + ORDER, JdbcBookRepository::map,
-                text, text, text, containing(keyword.replace("-", "")));
+        return jdbc.query(SELECT + "WHERE " + MATCHES_KEYWORD
+                        + "AND (? = '' OR c.name = ?) AND (? = FALSE OR b.available_copies > 0) " + ORDER,
+                JdbcBookRepository::map,
+                text, text, text, containing(keyword.replace("-", "")),
+                category, category, availableOnly);
+    }
+
+    @Override
+    public List<BookBean> findByIds(Collection<Integer> ids) {
+        return ids.isEmpty() ? List.of() : jdbc.query(
+                SELECT + "WHERE b.id IN (" + JdbcExecutor.placeholders(ids.size()) + ") " + ORDER,
+                JdbcBookRepository::map, ids.toArray());
     }
 
     /** Builds a LIKE pattern in which %, _ and ! of the keyword have no special meaning. */

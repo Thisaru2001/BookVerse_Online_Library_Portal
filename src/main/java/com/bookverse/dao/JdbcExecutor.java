@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,6 +76,11 @@ public final class JdbcExecutor {
                 return keys.getInt("id");
             }
         }
+    }
+
+    /** Returns "?, ?, ?" for an IN clause with the given number of parameters. */
+    public static String placeholders(int count) {
+        return String.join(", ", Collections.nCopies(count, "?"));
     }
 
     private static void bind(PreparedStatement statement, Object... parameters)

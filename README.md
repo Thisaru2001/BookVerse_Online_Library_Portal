@@ -4,8 +4,9 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 (foundation), 02 (model layer) and 03 (database and services) are complete.** The
-library's business logic works and is tested, but has no pages yet: only the home page can be visited.
+**Status: Phases 01 to 04 are complete** (foundation, model layer, database and services, controllers).
+The member and administration functions work in the browser, on simple placeholder pages. Editing a
+profile and changing a password exist only as services so far.
 
 ## Technology
 
@@ -56,7 +57,7 @@ commands above work in the built-in terminal.
 ## Architecture
 
 ```text
-Browser -> RequestLoggingFilter -> Servlet (controller)
+Browser -> Filters (logging, role) -> Servlet (controller)
                                       | calls
                                       v
                                    Service -> Repository -> DAO -> H2
@@ -69,6 +70,9 @@ Browser -> RequestLoggingFilter -> Servlet (controller)
 2. The service returns a JavaBean, which the servlet stores as a request attribute.
 3. The servlet forwards to a JSP below `WEB-INF/views`, which browsers cannot open directly.
 
+After a successful form submission the servlet redirects instead (Post/Redirect/Get). See
+[docs/request-flow.md](docs/request-flow.md) for all routes and for examples of the complete flow.
+
 `AppContextListener` prepares the database at startup, publishes all services in application scope as one
 `ServiceRegistry`, and closes the database at shutdown. Every 10 minutes it also marks late loans as
 overdue and expires approved reservations that were not collected.
@@ -79,14 +83,14 @@ overdue and expires approved reservations that were not collected.
 | --- | --- |
 | `beans` | JavaBeans that carry data between the layers and the views |
 | `model` | Enums for roles, statuses and announcement categories |
-| `controller` | Servlets |
+| `controller` | Servlets, one per route, based on `BaseController` |
 | `service` | Business rules, access checks and transaction boundaries |
 | `repository` | Interfaces for storing beans; the SQL is in `repository.jdbc` |
 | `dao` | Connection pool, prepared statements, transactions, database initialization |
-| `filter` | Servlet filters |
+| `filter` | Request logging and role-based access control |
 | `listener` | Application startup and shutdown |
 | `tags` | Java handlers of custom tags |
-| `util` | Configuration, validation and password hashing |
+| `util` | Configuration, validation, password hashing, session and redirect helpers |
 | `exception` | Application exceptions |
 
 ### Model layer
@@ -151,7 +155,7 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 | `assets/` | CSS, JavaScript and images |
 | `WEB-INF/web.xml` | Filter, session, welcome page, error pages, JSP settings, UTF-8 |
 | `WEB-INF/views/` | JSP views and error pages |
-| `WEB-INF/tags/` | Tag files, such as `layout.tag` |
+| `WEB-INF/tags/` | Tag files: `layout.tag` and `field.tag` |
 | `WEB-INF/tlds/` | Tag library descriptor of the Java custom tags |
 | `WEB-INF/jspf/` | JSP fragments, such as the shared `taglib` directives |
 
@@ -159,11 +163,11 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 
 | Technology | Example |
 | --- | --- |
-| Servlet | `HomeServlet` |
-| JavaBean and EL | `PortalInfo`, read in `home.jsp` |
+| Servlet | `ReservationServlet` and the other controllers |
+| JavaBean and EL | `BookBean`, read in `books/details.jsp` |
 | JSTL | `c:out`, `c:choose` and `c:url` in the views, `c:redirect` in `index.jsp` |
 | Custom tag (Java and TLD) | `<bv:currentYear/>` in the footer |
-| Tag file | `<t:layout>`, the common page layout |
+| Tag file | `<t:layout>`, the common page layout, and `<t:field>`, a form field |
 
 Scriptlets are disabled by `scripting-invalid` in `web.xml`: a JSP that contains one fails to compile.
 
@@ -178,7 +182,7 @@ application publicly with them.
 | Member | `nimal@bookverse.test` | `Member@123` |
 | Member | `amara@bookverse.test` | `Member@123` |
 
-There is no login page yet. For now the accounts are used by the tests.
+Log in at `/login`. New members can register at `/register`.
 
 ## Configuration
 
@@ -200,9 +204,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
 - **Unit tests** (`*Test`) cover the beans, database, repositories and business rules. Each database test
   has its own in-memory database. `JspStandardActionsTest` runs `src/test/webapp/beans.jsp` in Tomcat's
   JSP engine.
+- **Web tests** (`*WebTest`) send requests to the complete application in an embedded Tomcat: login,
+  registration, access control, search, reservations, loans, administration and invalid requests.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 04
+## Next: Phase 05
 
-Planned, pending the Phase 04 instructions: the servlets and pages that make the services usable.
+Planned, pending the Phase 05 instructions: the complete JSP user interface.

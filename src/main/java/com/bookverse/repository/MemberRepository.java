@@ -2,6 +2,8 @@ package com.bookverse.repository;
 
 import com.bookverse.beans.MemberBean;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -12,6 +14,8 @@ public interface MemberRepository extends CrudRepository<MemberBean> {
 
     /** Finds a member by email address, ignoring case. */
     Optional<MemberBean> findByEmail(String email);
+
+    List<MemberBean> findByIds(Collection<Integer> ids);
 
     boolean updatePasswordHash(int id, String passwordHash);
 }
