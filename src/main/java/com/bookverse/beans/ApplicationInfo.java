@@ -15,6 +15,7 @@ public class ApplicationInfo implements Serializable {
     private String name;
     private String version;
     private int loanDays;
+    private int maxLoanDays;
     private int holdDays;
     private BigDecimal dailyFine;
     private LocalDateTime startedAt;
@@ -46,6 +47,15 @@ public class ApplicationInfo implements Serializable {
 
     public void setLoanDays(int loanDays) {
         this.loanDays = loanDays;
+    }
+
+    /** Longest loan that an administrator may grant, in days. */
+    public int getMaxLoanDays() {
+        return maxLoanDays;
+    }
+
+    public void setMaxLoanDays(int maxLoanDays) {
+        this.maxLoanDays = maxLoanDays;
     }
 
     /** Days for which an approved reservation is held. */

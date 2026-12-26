@@ -59,8 +59,8 @@ public final class JdbcReservationRepository implements ReservationRepository {
 
     @Override
     public List<ReservationBean> findLapsed(LocalDateTime now) {
-        return jdbc.query(SELECT + "WHERE status IN (?, ?) AND expiry_date < ? ORDER BY id",
-                JdbcReservationRepository::map, PENDING, APPROVED, now);
+        return jdbc.query(SELECT + "WHERE status = ? AND expiry_date < ? ORDER BY id",
+                JdbcReservationRepository::map, APPROVED, now);
     }
 
     @Override

@@ -9,7 +9,7 @@
     <c:choose>
         <c:when test="${empty reservations}"><t:emptyState title="There are no reservations here" icon="bookmark"/></c:when>
         <c:otherwise>
-            <p class="muted">Approving holds a copy for the member. A closed reservation was collected, or not collected in time.</p>
+            <p class="muted">Approving holds a copy for the member. A reservation is fulfilled when the book is lent to the member, and expires if it is not collected in time.</p>
             <table class="card table">
                 <thead><tr><th scope="col">Member</th><th scope="col">Book</th><th scope="col">Reserved</th><th scope="col">Status</th><th scope="col">Collect by</th><th scope="col">Actions</th></tr></thead>
                 <tbody>
@@ -21,7 +21,7 @@
                             <td data-label="Member"><c:out value="${memberName}"/></td>
                             <td data-label="Book"><c:out value="${title}"/></td>
                             <td data-label="Reserved">${bv:date(reservation.reservationDate)}</td>
-                            <td data-label="Status"><t:reservationStatus status="${reservation.status}"/></td>
+                            <td data-label="Status"><t:statusBadge status="${reservation.status}"/></td>
                             <td data-label="Collect by">${status == ReservationStatus.APPROVED ? bv:dateTime(reservation.expiryDate) : '&ndash;'}</td>
                             <td data-label="Actions">
                                 <c:choose>

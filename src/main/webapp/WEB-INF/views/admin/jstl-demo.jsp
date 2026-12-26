@@ -106,13 +106,13 @@
         <t:demoPanel title="c:forEach with reservations">
             <jsp:attribute name="code">&lt;c:forEach var="reservation" items="\${reservations}" end="4"&gt;
     &lt;c:out value="\${booksById[reservation.bookId].title}"/&gt;
-    &lt;t:reservationStatus status="\${reservation.status}"/&gt;
+    &lt;t:statusBadge status="\${reservation.status}"/&gt;
 &lt;/c:forEach&gt;
 &lt;c:if test="\${empty reservations}"&gt;There are no reservations.&lt;/c:if&gt;</jsp:attribute>
             <jsp:body>
                 <ul class="item-list" id="reservation-list">
                     <c:forEach var="reservation" items="${reservations}" end="4">
-                        <li><span><c:out value="${booksById[reservation.bookId].title}"/></span> <t:reservationStatus status="${reservation.status}"/></li>
+                        <li><span><c:out value="${booksById[reservation.bookId].title}"/></span> <t:statusBadge status="${reservation.status}"/></li>
                     </c:forEach>
                 </ul>
                 <c:if test="${empty reservations}"><p>There are no reservations.</p></c:if>

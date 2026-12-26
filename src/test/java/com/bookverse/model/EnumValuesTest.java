@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -28,8 +30,25 @@ class EnumValuesTest {
 
     @Test
     void reservationStatuses() {
-        assertEquals(List.of("PENDING", "APPROVED", "CANCELLED", "EXPIRED"),
+        assertEquals(List.of("PENDING", "APPROVED", "CANCELLED", "FULFILLED", "EXPIRED"),
                 namesOf(ReservationStatus.values()));
+    }
+
+    @Test
+    void reservationStatusChanges() {
+        // Each status with those that may follow it; the last three are final
+        Map<ReservationStatus, Set<ReservationStatus>> allowed = Map.of(
+                ReservationStatus.PENDING, Set.of(ReservationStatus.APPROVED,
+                        ReservationStatus.CANCELLED, ReservationStatus.FULFILLED),
+                ReservationStatus.APPROVED, Set.of(ReservationStatus.CANCELLED,
+                        ReservationStatus.FULFILLED, ReservationStatus.EXPIRED));
+        for (ReservationStatus from : ReservationStatus.values()) {
+            for (ReservationStatus to : ReservationStatus.values()) {
+                assertEquals(allowed.getOrDefault(from, Set.of()).contains(to),
+                        from.canChangeTo(to), from + " to " + to);
+            }
+            assertEquals(allowed.containsKey(from), from.isActive());
+        }
     }
 
     @Test

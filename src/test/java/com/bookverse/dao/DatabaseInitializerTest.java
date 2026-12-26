@@ -3,14 +3,18 @@ package com.bookverse.dao;
 import com.bookverse.TestPortal;
 import com.bookverse.beans.BookBean;
 import com.bookverse.beans.MemberBean;
+import com.bookverse.beans.ReservationBean;
 import com.bookverse.exception.DataAccessException;
+import com.bookverse.service.ReservationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -81,6 +85,42 @@ class DatabaseInitializerTest {
         }
     }
 
+    /** A database of the version before the status FULFILLED is upgraded without losing data. */
+    @Test
+    void upgradesDatabasesWithoutTheStatusFulfilled(@TempDir Path directory) {
+        String url = "jdbc:h2:file:" + directory.resolve("library").toAbsolutePath()
+                + ";DB_CLOSE_ON_EXIT=FALSE";
+        int collected;
+        int lapsed;
+        try (TestPortal old = new TestPortal(url)) {
+            ReservationService reservations = old.services.reservations();
+            MemberBean nimal = old.nimal();
+            collected = reservations.reserve(nimal, 1).getId();
+            old.services.borrowings().borrowBook(nimal, nimal.getId(), 1);
+            // Not collected in time, although the member borrowed the same book later
+            lapsed = reservations.reserve(nimal, 2).getId();
+            reservations.approve(old.admin(), lapsed);
+            old.clock.advance(Duration.ofDays(4));
+            assertEquals(1, reservations.expireLapsedReservations());
+            old.services.borrowings().borrowBook(nimal, nimal.getId(), 2);
+
+            old.jdbc.update("ALTER TABLE reservations DROP CONSTRAINT ck_reservations_status");
+            old.jdbc.update("UPDATE reservations SET status = 'EXPIRED' WHERE id = ?", collected);
+            old.jdbc.update("ALTER TABLE reservations ADD CONSTRAINT ck_reservations_status"
+                    + " CHECK (status IN ('PENDING', 'APPROVED', 'CANCELLED', 'EXPIRED'))");
+        }
+
+        try (TestPortal upgraded = new TestPortal(url)) {
+            Map<Integer, String> statuses = upgraded.services.reservations()
+                    .getAllReservations(upgraded.admin()).stream()
+                    .collect(Collectors.toMap(ReservationBean::getId, ReservationBean::getStatus));
+            assertEquals(Map.of(collected, "FULFILLED", lapsed, "EXPIRED"), statuses);
+            MemberBean amara = upgraded.amara();
+            upgraded.services.reservations().reserve(amara, 3);
+            upgraded.services.borrowings().borrowBook(amara, amara.getId(), 3);
+        }
+    }
+
     private static MemberBean newMember() {
         MemberBean member = new MemberBean();
         member.setFullName("New Member");
@@ -110,6 +150,8 @@ class DatabaseInitializerTest {
                     "UPDATE books SET available_copies = total_copies + 1",
                     "UPDATE books SET category_id = 999",
                     "UPDATE members SET role = 'OWNER'",
+                    "INSERT INTO reservations (member_id, book_id, reservation_date, status)"
+                            + " VALUES (1, 1, CURRENT_TIMESTAMP, 'COLLECTED')",
                     "UPDATE members SET email = 'same@example.com'",
                     "UPDATE members SET email = UPPER(email)")) {
                 assertThrows(DataAccessException.class, () -> portal.jdbc.update(sql), sql);

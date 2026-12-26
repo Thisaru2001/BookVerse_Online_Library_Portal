@@ -21,7 +21,7 @@
                         <tr>
                             <td data-label="Book"><a href="<c:url value='/books/details?id=${reservation.bookId}'/>"><c:out value="${title}"/></a></td>
                             <td data-label="Reserved">${bv:date(reservation.reservationDate)}</td>
-                            <td data-label="Status"><t:reservationStatus status="${reservation.status}"/></td>
+                            <td data-label="Status"><t:statusBadge status="${reservation.status}"/></td>
                             <td data-label="Collect by">${status == ReservationStatus.APPROVED ? bv:dateTime(reservation.expiryDate) : '&ndash;'}</td>
                             <td data-label="Action">
                                 <c:choose>

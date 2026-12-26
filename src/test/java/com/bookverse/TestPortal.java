@@ -35,11 +35,15 @@ public final class TestPortal implements AutoCloseable {
     }
 
     public TestPortal(String url) {
+        this(url, 60);
+    }
+
+    public TestPortal(String url, int maxLoanDays) {
         Map<String, String> overrides = Map.of(
                 "bookverse.db.url", url,
                 "bookverse.security.bcrypt.cost", "4", // The minimum, to keep tests fast
                 "bookverse.library.loan.days", "14",
-                "bookverse.library.loan.maxDays", "60",
+                "bookverse.library.loan.maxDays", String.valueOf(maxLoanDays),
                 "bookverse.library.reservation.holdDays", "3",
                 "bookverse.library.fine.dailyRate", "10.00");
         overrides.forEach(System::setProperty);

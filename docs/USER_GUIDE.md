@@ -26,7 +26,7 @@ After login, the dashboard shows loans, reservations, recently viewed books and 
 | Change details or password | **Profile** |
 
 Reservation status: **Pending** waits for the library, **Approved** is ready to collect, **Cancelled** was withdrawn or
-rejected, and **Closed** was collected or not collected in time.
+rejected, **Fulfilled** was collected, and **Expired** was not collected in time.
 
 Books are lent and returned at the library desk by an administrator.
 
@@ -37,7 +37,7 @@ Books are lent and returned at the library desk by an administrator.
 | Manage books | **Books**: **Add a book**, **Edit**, **Delete**. A book with an active loan or reservation cannot be deleted |
 | Manage categories | **Categories**. Only empty ones can be deleted |
 | Decide on reservations | **Reservations** or the dashboard: **Approve** or **Reject** |
-| Lend a book | **Loans**: choose member, book and due date, then **Lend book** |
+| Lend a book | **Loans**: choose member, book and due date, at most 60 days ahead, then **Lend book**. An active reservation of the member for this book becomes **Fulfilled** |
 | Take a book back | **Loans**, **Return**. The fine is calculated |
 | Block an account | **Members**, **Deactivate**. The member is logged out at once |
 | Publish an announcement | **Announcements**, **Write an announcement**. Clear the box for publishing to hide it again |

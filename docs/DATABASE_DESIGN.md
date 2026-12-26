@@ -41,7 +41,11 @@ All tables have an `id` that the database generates, and the columns `created_at
    three demo accounts with hashed passwords. This is one transaction, so a failure leaves no partial data.
 
 The file is `.bookverse/bookverse.mv.db` in the user's home directory. To start afresh, stop the application and
-delete that folder. A changed `CREATE TABLE` does not alter an existing table: there is no migration tool.
+delete that folder.
+
+**Upgrade:** `schema.sql` also adapts databases of the version before `FULFILLED`. It replaces the check of the status
+and changes collected reservations from `EXPIRED` to `FULFILLED`. They are recognised by the loan that was created in
+the same transaction. Other changes of the schema need such a statement too, because there is no migration tool.
 
 ## Access
 
@@ -60,13 +64,28 @@ UPDATE`. Two members who want the last copy are served one after the other, and 
 
 - **Copies:** a loan takes one available copy and a return gives it back. An approved reservation also
   takes one, until the book is collected or the reservation is cancelled or expires.
-- **Reservations:** they start as `PENDING` and may become `APPROVED`, `CANCELLED` or `EXPIRED`. An
-  approved one is held for 3 days. Borrowing the book completes the reservation as `EXPIRED`.
+- **Reservations:** see the statuses below. An approved one is held for 3 days (`library.reservation.holdDays`).
+- **Loans:** they last 14 days unless the administrator chooses another due date, from tomorrow to 60 days ahead.
+  `library.loan.days` and `library.loan.maxDays` are the settings. `BorrowingService` checks every loan, and the
+  application does not start if the usual loan is longer than the longest one.
 - **Fines:** every day after the due date costs the daily rate. The fine is stored on return.
 - **Permissions:** administrators manage books, categories and announcements, approve reservations and
   record returns. Members see and change only their own records.
 - **Deleting books:** not possible while a loan or reservation is active. Otherwise the book's closed
   loans and reservations are deleted with it.
+
+### Reservation statuses
+
+| Status | Meaning | May become |
+| --- | --- | --- |
+| `PENDING` | Waits for a decision | `APPROVED`, `CANCELLED`, `FULFILLED` |
+| `APPROVED` | A copy is held until the deadline | `FULFILLED`, `CANCELLED`, `EXPIRED` |
+| `FULFILLED` | The member collected the book: a loan was recorded | Final |
+| `CANCELLED` | Withdrawn by the member or rejected by the library | Final |
+| `EXPIRED` | Approved, but not collected before the deadline | Final |
+
+`ReservationStatus.canChangeTo` contains these rules. A pending reservation is fulfilled without approval if the
+member gets the book at the desk before a decision was made.
 
 ## Model layer
 

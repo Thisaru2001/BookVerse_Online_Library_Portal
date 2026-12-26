@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%-- View of AdminBorrowingServlet. Model: borrowings, booksById, membersById, books, members, usualDueDate, latestDueDate, errors --%>
+<%-- View of AdminBorrowingServlet. Model: borrowings, booksById, membersById, books, members, usualDueDate, earliestDueDate, latestDueDate, errors --%>
 <t:layout title="Manage loans" sidebar="true">
     <t:pageHeader title="Manage loans"/>
     <form class="card toolbar" method="post" action="<c:url value='/admin/borrowings'/>" data-validate>
@@ -18,9 +18,9 @@
                 <option value="${book.id}"${param.bookId == book.id.toString() ? ' selected' : ''}><c:out value="${book.title}"/> (${book.availableCopies} available)</option>
             </c:forEach>
         </t:field>
-        <t:field name="dueDate" label="Due date" type="date" value="${empty param.dueDate ? usualDueDate : param.dueDate}" max="${latestDueDate}" required="true"/>
+        <t:field name="dueDate" label="Due date" type="date" value="${empty param.dueDate ? usualDueDate : param.dueDate}" min="${earliestDueDate}" max="${latestDueDate}" required="true"/>
         <button class="button" name="action" value="borrow"><t:icon name="plus"/>Lend book</button>
-        <p class="field__hint">A copy held for the member's approved reservation is used first, even if no other copy is available.</p>
+        <p class="field__hint">A copy held for the member's approved reservation is used first, even if no other copy is available. A loan can last up to ${applicationScope.applicationInfo.maxLoanDays} days.</p>
     </form>
     <nav class="tabs" aria-label="Filter">
         <a href="<c:url value='/admin/borrowings'/>" ${param.overdue == 'true' ? '' : 'aria-current="page"'}>All</a>

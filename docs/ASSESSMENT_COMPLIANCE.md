@@ -50,8 +50,9 @@ administrator and open the page in the last column.
 | Intercepting Filter | `filter` package | Six filter classes, in the order of `web.xml` | `SecurityWebTest`, `AuthenticationWebTest` | Complete | [Architecture](PROJECT_ARCHITECTURE.md#intercepting-filter) |
 | Transfer Object | `beans/BookPage.java`, `beans/LibraryStatistics.java` | One object carries related data between layers | `BookServiceTest`, `StatisticsServiceTest` | Complete | [Architecture](PROJECT_ARCHITECTURE.md#transfer-object) |
 | Service Locator | `service/ServiceRegistry.java`, `controller/BaseController.java` | Servlets look up the services in application scope; local, without JNDI | All web tests use it | Complete, simple form | [Architecture](PROJECT_ARCHITECTURE.md#service-locator) |
-| Front Controller | None | Explained in theory only | None | **Not implemented** | [Architecture](PROJECT_ARCHITECTURE.md#front-controller-not-implemented) |
-| Business Delegate | None | Explained in theory only | None | **Not implemented** | [Architecture](PROJECT_ARCHITECTURE.md#business-delegate-not-implemented) |
+| Front Controller | None | Explained with an example that is not part of the application | None | Not implemented, not required | [Architecture](PROJECT_ARCHITECTURE.md#front-controller-not-implemented) |
+| Business Delegate | None | Explained with an example that is not part of the application | None | Not implemented, not required | [Architecture](PROJECT_ARCHITECTURE.md#business-delegate-not-implemented) |
 
-If the assessment requires all six patterns in code, the last two rows are open. The project otherwise has several
-implemented enterprise patterns.
+The project brief requires "at least one recognised Java EE Design Pattern (Model-View-Controller is mandatory;
+additional patterns are encouraged)". MVC and three more are implemented, so this requirement is met. The practical
+examination covers all six: see the [comparison](PROJECT_ARCHITECTURE.md#comparison).

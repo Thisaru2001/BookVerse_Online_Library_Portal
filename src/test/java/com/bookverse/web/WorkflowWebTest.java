@@ -147,6 +147,34 @@ class WorkflowWebTest {
         assertNotEquals(first, second);
         admin.post("/admin/reservations", "action", "reject", "reservationId", second);
         assertEquals("CANCELLED", WebApp.queryDatabase(latest.formatted("status"), memberId));
+
+        // Collecting the approved book fulfils the reservation
+        member.post("/reservations", reserve);
+        String third = WebApp.queryDatabase(latest.formatted("id"), memberId);
+        admin.post("/admin/reservations", "action", "approve", "reservationId", third);
+        String activeFigure =
+                "stat__value\">(\\d+)</p>\\s*<p class=\"stat__label\">\\s*<a href=\"/bookverse/reservations\"";
+        assertEquals("1", member.get("/dashboard").find(activeFigure));
+        admin.post("/admin/borrowings", "action", "borrow", "memberId", memberId,
+                "bookId", book, "dueDate", Browser.dueDate())
+                .assertRedirectsTo("/admin/borrowings");
+        assertEquals("FULFILLED", WebApp.queryDatabase(latest.formatted("status"), memberId));
+        member.get("/reservations").assertShows("badge--fulfilled\">Fulfilled<");
+        admin.get("/admin/reservations").assertShows("badge--fulfilled\">Fulfilled<");
+        assertEquals("0", member.get("/dashboard").find(activeFigure));
+        assertEquals("0", availableCopies(book));
+        admin.post("/admin/borrowings", "action", "return", "borrowingId", WebApp.queryDatabase(
+                "SELECT id FROM borrowings WHERE member_id = ?", memberId));
+
+        // Display of an expired reservation; CirculationTest covers the expiry itself
+        member.post("/reservations", reserve);
+        String fourth = WebApp.queryDatabase(latest.formatted("id"), memberId);
+        admin.post("/admin/reservations", "action", "approve", "reservationId", fourth);
+        WebApp.updateDatabase("UPDATE reservations SET status = 'EXPIRED' WHERE id = ?",
+                Integer.valueOf(fourth));
+        member.get("/reservations").assertShows("badge--expired\">Expired<");
+        WebApp.updateDatabase("UPDATE books SET available_copies = 1 WHERE id = ?",
+                Integer.valueOf(book));
         admin.post("/admin/books", "action", "delete", "id", book);
     }
 

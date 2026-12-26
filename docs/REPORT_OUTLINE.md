@@ -67,6 +67,7 @@ to be added by the author.
 
 - Implemented: MVC, Intercepting Filter, Transfer Object, Service Locator in a simple form.
 - Discussed only: Front Controller, Business Delegate. Say clearly that they are not in the code, and why.
+- Advantages, disadvantages and use cases of all six.
 - Source: [design patterns](PROJECT_ARCHITECTURE.md#design-patterns).
 
 ## 13. Testing and evaluation
@@ -78,7 +79,6 @@ to be added by the author.
 ## 14. Future improvements
 
 - Block repeated failed logins; email notifications; password reset.
-- A separate status for collected reservations, which are now closed as `EXPIRED`.
 - A database server and a migration tool for more than one application instance.
 
 ## 15. Conclusion

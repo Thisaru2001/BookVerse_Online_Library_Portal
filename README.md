@@ -84,6 +84,7 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   running application can use it at a time. To start afresh, stop the application and delete the folder.
 - **HTTPS:** see [HTTPS](docs/TECHNICAL_IMPLEMENTATION.md#https).
 - **Library rules:** loan period, longest loan, reservation period and daily fine are the `library.*` settings.
+  The longest loan (`library.loan.maxDays`, 60) must not be shorter than the usual one (`library.loan.days`, 14).
 - **Logs:** written to the console and to `logs/bookverse.log` in the Tomcat directory. With
   `cargo:run` that is `target/cargo/configurations/tomcat10x/logs`.
 
@@ -126,8 +127,8 @@ All tests use in-memory databases and never touch your data. The integration tes
 - Changing the password does not end sessions that the same user started in other browsers.
 - Registration tells whether an email is already registered, because the form has to explain the problem.
 - The demo accounts have public passwords. Do not use them on a public server.
-- A collected reservation is stored as `EXPIRED` and shown as "Closed". It has no status of its own.
 - The embedded database can be used by one running application at a time, and there is no migration tool for changes
   to the schema.
 - There are no emails, so members see decisions about reservations only in the portal.
-- The Front Controller and Business Delegate patterns are documented but not implemented.
+- The Front Controller and Business Delegate patterns are documented but not implemented, because the brief does not
+  require them. See [design patterns](docs/PROJECT_ARCHITECTURE.md#design-patterns).

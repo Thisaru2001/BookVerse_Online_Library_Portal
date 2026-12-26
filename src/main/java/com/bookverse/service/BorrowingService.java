@@ -5,6 +5,7 @@ import com.bookverse.beans.MemberBean;
 import com.bookverse.beans.ReservationBean;
 import com.bookverse.dao.TransactionManager;
 import com.bookverse.exception.BusinessRuleException;
+import com.bookverse.exception.ConfigurationException;
 import com.bookverse.exception.NotFoundException;
 import com.bookverse.exception.ValidationException;
 import com.bookverse.model.BorrowingStatus;
@@ -46,6 +47,10 @@ public final class BorrowingService {
                      ReservationRepository reservations, MemberRepository members,
                      AccessControl access, TransactionManager transactions, Clock clock,
                      int loanDays, int maxLoanDays, BigDecimal dailyFine) {
+        if (loanDays < 1 || maxLoanDays < loanDays) {
+            throw new ConfigurationException("library.loan.days must be at least 1 and not"
+                    + " more than library.loan.maxDays");
+        }
         this.borrowings = borrowings;
         this.books = books;
         this.reservations = reservations;
@@ -63,6 +68,12 @@ public final class BorrowingService {
         return today().plusDays(loanDays);
     }
 
+    /** Returns the first permitted due date, tomorrow. */
+    public LocalDate earliestDueDate() {
+        return today().plusDays(1);
+    }
+
+    /** Returns the last due date that library.loan.maxDays permits for a loan from today. */
     public LocalDate latestDueDate() {
         return today().plusDays(maxLoanDays);
     }
@@ -74,12 +85,12 @@ public final class BorrowingService {
 
     /**
      * Lends a copy to a member. A copy held for the member's approved reservation is used if
-     * there is one. Any active reservation of the member for this book is completed.
+     * there is one. Any active reservation of the member for this book is fulfilled.
      */
     public BorrowingBean borrowBook(MemberBean actor, int memberId, int bookId,
                                     LocalDate dueDate) {
         access.requireSelfOrAdmin(actor, memberId);
-        if (!dueDate.isAfter(today()) || dueDate.isAfter(latestDueDate())) {
+        if (dueDate.isBefore(earliestDueDate()) || dueDate.isAfter(latestDueDate())) {
             throw new ValidationException(Map.of("dueDate",
                     "must be between tomorrow and " + latestDueDate()));
         }
@@ -99,9 +110,10 @@ public final class BorrowingService {
             if (!copyIsHeld && !books.changeAvailableCopies(bookId, -1)) {
                 throw new BusinessRuleException("This book is currently not available");
             }
-            reservation.ifPresent(completed -> {
-                completed.setStatus(ReservationStatus.EXPIRED.name());
-                reservations.update(completed);
+            reservation.ifPresent(collected -> {
+                collected.setStatus(ReservationStatus.FULFILLED.name());
+                reservations.update(collected);
+                LOG.info("Reservation {} fulfilled", collected.getId());
             });
 
             BorrowingBean borrowing = new BorrowingBean();

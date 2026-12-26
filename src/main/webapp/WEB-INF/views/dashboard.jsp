@@ -44,7 +44,7 @@
                         <c:forEach var="reservation" items="${reservations}" end="3">
                             <li>
                                 <a href="<c:url value='/books/details?id=${reservation.bookId}'/>"><c:out value="${booksById[reservation.bookId].title}"/></a>
-                                <t:reservationStatus status="${reservation.status}"/>
+                                <t:statusBadge status="${reservation.status}"/>
                                 <span class="muted">
                                     <c:choose>
                                         <c:when test="${reservation.status == ReservationStatus.APPROVED.name()}">Collect by ${bv:dateTime(reservation.expiryDate)}</c:when>

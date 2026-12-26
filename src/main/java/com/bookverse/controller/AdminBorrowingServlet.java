@@ -44,6 +44,7 @@ public class AdminBorrowingServlet extends BaseController {
         request.setAttribute("books", services().books().getAllBooks());
         request.setAttribute("members", services().members().getAllMembers(user));
         request.setAttribute("usualDueDate", services().borrowings().usualDueDate());
+        request.setAttribute("earliestDueDate", services().borrowings().earliestDueDate());
         request.setAttribute("latestDueDate", services().borrowings().latestDueDate());
     }
 

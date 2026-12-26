@@ -85,8 +85,6 @@ BookVerse_Online_Library_Portal
 - **JavaScript** (`assets/js/main.js`) adds the mobile menu, immediate search filters, validation messages,
   confirmation dialogs and closable messages. Everything else works without it, because the server
   validates all input. Confirmation dialogs are the exception: without JavaScript there is none.
-- **Reservation status:** `EXPIRED` is shown as "Closed", because it also ends a reservation whose book was
-  collected.
 
 ## Request flow
 
@@ -201,8 +199,11 @@ After a successful POST, each controller redirects to its own route.
 
 ## Design patterns
 
-"Implemented" means that the code named here has this structure. Patterns marked "not implemented" are explained
-for comparison only.
+The project brief asks for "at least one recognised Java EE Design Pattern (Model-View-Controller is mandatory;
+additional patterns are encouraged)". BookVerse implements four of the six patterns of the unit. The other two are not
+required and would add classes without a benefit here, so they are explained with an example instead.
+
+"Implemented" means that the code named here has this structure.
 
 | Pattern | Status | Code |
 | --- | --- | --- |
@@ -251,22 +252,88 @@ constructor, so tests can create them without a server.
 
 ### Front Controller (not implemented)
 
-With this pattern, one servlet receives every request and dispatches it to a command or handler, as the
-`DispatcherServlet` of Spring MVC does.
+With this pattern, one servlet receives every request and dispatches it to a handler, as the `DispatcherServlet` of
+Spring MVC does.
 
 BookVerse has one servlet per route instead (the Page Controller pattern). `BaseController` is a common superclass
 with shared code for errors and views, but it is not a single entry point: the server selects the servlet from its
-`@WebServlet` address. A front controller would centralize routing, at the price of writing a dispatcher that the
-servlet container already provides.
+`@WebServlet` address.
+
+**Why not here:** the tasks that a front controller usually centralizes are already in one place. Filters handle login,
+roles, CSRF and logging, `BaseController` handles errors, and the servlet container handles routing.
+
+This example is **not part of the application**. It shows what the pattern would look like:
+
+```java
+@WebServlet("/app/*")
+public class FrontController extends HttpServlet {
+
+    interface Command {
+        /** Does the work and returns the name of the view. */
+        String execute(HttpServletRequest request);
+    }
+
+    private final Map<String, Command> commands = Map.of(
+            "/books", new ListBooksCommand(),
+            "/announcements", new ListAnnouncementsCommand());
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        Command command = commands.get(request.getPathInfo());
+        if (command == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        String view = command.execute(request);
+        request.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(request, response);
+    }
+}
+```
 
 ### Business Delegate (not implemented)
 
 A business delegate is an object in the presentation layer that hides how a remote service is found and called, and
 translates its technical exceptions.
 
-BookVerse servlets call local services directly. There is no remote access to hide, so a delegate would only pass
-calls on. If the services moved to another machine, delegates with the same methods could take their place in
-`ServiceRegistry`.
+**Why not here:** BookVerse servlets call services in the same process. There is no remote access to hide, so a
+delegate would only pass calls on. The services already translate technical problems to exceptions such as
+`NotFoundException`.
+
+This example is **not part of the application**. It assumes that reservations run on another server:
+
+```java
+public class ReservationDelegate {
+
+    private final RemoteReservationService service = ServiceLocator.find(RemoteReservationService.class);
+
+    public void reserve(int memberId, int bookId) {
+        try {
+            service.reserve(memberId, bookId);
+        } catch (RemoteException e) {
+            // The servlet needs no knowledge of remote calls
+            throw new BusinessRuleException("Reservations are not available at the moment");
+        }
+    }
+}
+```
+
+### Comparison
+
+| Pattern | Advantages | Disadvantages | Use it when |
+| --- | --- | --- | --- |
+| MVC | Pages, rules and request handling can change separately; rules can be tested without a server | More classes than a single JSP | The application has more than a few pages |
+| Front Controller | One place for routing and common tasks | Own dispatcher to maintain; a mistake there affects every page | Many routes share the same steps, or a framework provides it |
+| Intercepting Filter | Tasks can be combined and reordered without changing servlets | The order matters; it is not visible in the servlet | The same check applies to many addresses |
+| Business Delegate | Pages do not depend on the technology of remote services | An additional layer; useless for local calls | Services run on another server |
+| Service Locator | One place to find services; clients need no creation code | Dependencies are hidden; a missing service is noticed only at runtime | Objects are created by the container, like servlets, and cannot receive dependencies |
+| Transfer Object | One call instead of many; clear interface between layers | Objects must be kept in step with the data | Layers exchange groups of related values |
+
+**Front Controller and Intercepting Filter:** both handle tasks common to many requests. A filter works before and
+after the target and does not choose it. A front controller chooses the target.
+
+**Service Locator and Business Delegate:** a locator finds a service, a delegate calls it for the client. A delegate
+often uses a locator.
 
 ### Other patterns in the code
 

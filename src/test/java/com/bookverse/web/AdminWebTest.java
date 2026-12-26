@@ -5,6 +5,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -133,6 +135,24 @@ class AdminWebTest {
         admin.post("/admin/reservations", "action", "approve", "reservationId", id);
         admin.get("/admin/reservations")
                 .assertShows("A reservation cannot change from CANCELLED to APPROVED");
+    }
+
+    @Test
+    void lendingFormAcceptsDueDatesOnlyWithinTheLongestLoan() throws Exception {
+        LocalDate today = LocalDate.now();
+        admin.get("/admin/borrowings").assertShows("A loan can last up to 60 days",
+                "min=\"" + today.plusDays(1) + "\"", "max=\"" + today.plusDays(60) + "\"");
+        // The limits of the date field can be bypassed, those of the service cannot
+        String email = Browser.newEmail();
+        Browser.newMember(email);
+        String memberId = WebApp.queryDatabase("SELECT id FROM members WHERE email = ?", email);
+        for (LocalDate invalid : new LocalDate[] {today, today.plusDays(61)}) {
+            Page rejected = admin.post("/admin/borrowings", "action", "borrow", "memberId",
+                    memberId, "bookId", "5", "dueDate", invalid.toString());
+            assertEquals(400, rejected.status());
+            assertTrue(rejected.body().contains("must be between tomorrow and "
+                    + today.plusDays(60)));
+        }
     }
 
     @Test

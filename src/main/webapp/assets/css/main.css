@@ -673,6 +673,7 @@ main > .alert {
 
 .badge--ok,
 .badge--approved,
+.badge--fulfilled,
 .badge--returned {
     background: var(--ok-tint);
     color: var(--ok);

@@ -6,6 +6,7 @@ import com.bookverse.beans.MemberBean;
 import com.bookverse.beans.ReservationBean;
 import com.bookverse.exception.AccessDeniedException;
 import com.bookverse.exception.BusinessRuleException;
+import com.bookverse.exception.ConfigurationException;
 import com.bookverse.exception.NotFoundException;
 import com.bookverse.exception.ValidationException;
 import org.junit.jupiter.api.AfterEach;
@@ -167,17 +168,47 @@ class CirculationTest {
     }
 
     @Test
-    void borrowingUsesTheHeldCopyAndCompletesTheReservation() {
+    void borrowingUsesTheHeldCopyAndFulfilsTheReservation() {
         ReservationBean reservation = reservations.reserve(nimal, bookId);
         reservations.approve(admin, reservation.getId());
 
         borrowings.borrowBook(nimal, nimal.getId(), bookId);
 
         assertEquals(0, portal.availableCopies(bookId));
-        assertEquals("EXPIRED", statusOf(reservation));
+        assertEquals("FULFILLED", statusOf(reservation));
         portal.clock.advance(Duration.ofDays(10));
         assertEquals(0, reservations.expireLapsedReservations());
+        assertEquals("FULFILLED", statusOf(reservation)); // The deadline no longer matters
         assertEquals(0, portal.availableCopies(bookId));
+        assertEquals(List.of(), reservations.getActiveReservations(nimal, nimal.getId()));
+        assertThrows(BusinessRuleException.class,
+                () -> reservations.cancel(nimal, reservation.getId()));
+    }
+
+    @Test
+    void borrowingAlsoFulfilsAReservationThatIsStillPending() {
+        ReservationBean reservation = reservations.reserve(nimal, bookId);
+        borrowings.borrowBook(admin, nimal.getId(), bookId);
+
+        assertEquals("FULFILLED", statusOf(reservation));
+        assertEquals(0, portal.availableCopies(bookId));
+    }
+
+    @Test
+    void longestLoanIsConfigurable() {
+        try (TestPortal other = new TestPortal("jdbc:h2:mem:max-loan", 20)) {
+            BorrowingService loans = other.services.borrowings();
+            LocalDate latest = LocalDate.of(2026, 2, 4); // 20 days after 15 January
+            assertEquals(latest, loans.latestDueDate());
+            int book = other.addBook("9780306406157", 1).getId();
+            int member = other.nimal().getId();
+            assertThrows(ValidationException.class, () ->
+                    loans.borrowBook(other.admin(), member, book, latest.plusDays(1)));
+            loans.borrowBook(other.admin(), member, book, latest);
+        }
+        // Shorter than the usual loan of 14 days: refused at startup, not at the first loan
+        assertThrows(ConfigurationException.class,
+                () -> new TestPortal("jdbc:h2:mem:max-loan-invalid", 13));
     }
 
     @Test

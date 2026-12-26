@@ -16,7 +16,7 @@ public interface ReservationRepository extends CrudRepository<ReservationBean> {
 
     boolean hasActiveForBook(int bookId);
 
-    /** Finds active reservations whose expiry date has passed. */
+    /** Finds approved reservations whose collection deadline has passed. */
     List<ReservationBean> findLapsed(LocalDateTime now);
 
     int deleteByBook(int bookId);

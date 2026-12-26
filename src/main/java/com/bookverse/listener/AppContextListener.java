@@ -76,6 +76,7 @@ public class AppContextListener implements ServletContextListener {
         info.setName(config.get("app.name"));
         info.setVersion(config.get("app.version"));
         info.setLoanDays(config.getInt("library.loan.days"));
+        info.setMaxLoanDays(config.getInt("library.loan.maxDays"));
         info.setHoldDays(config.getInt("library.reservation.holdDays"));
         info.setDailyFine(config.getDecimal("library.fine.dailyRate"));
         info.setStartedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
