@@ -4,8 +4,8 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phase 01 (foundation and architecture) is complete.** Library features such as the
-catalogue, accounts and loans are not implemented yet.
+**Status: Phases 01 (foundation) and 02 (JavaBeans and model layer) are complete.** Library features
+such as the catalogue, accounts and loans are not implemented yet.
 
 ## Technology
 
@@ -74,17 +74,46 @@ Browser -> RequestLoggingFilter -> Servlet (controller)
 
 | Package | Responsibility |
 | --- | --- |
-| `beans` | JavaBeans read by the views |
-| `model` | Domain entities (from Phase 02) |
+| `beans` | JavaBeans that carry data between the layers and the views |
+| `model` | Enums for roles, statuses and announcement categories |
 | `controller` | Servlets |
 | `service` | Business logic |
-| `repository` | Domain-oriented access to entities (from Phase 02) |
+| `repository` | Domain-oriented access to the beans (not implemented yet) |
 | `dao` | JDBC access and the connection pool |
 | `filter` | Servlet filters |
 | `listener` | Application startup and shutdown |
 | `tags` | Java handlers of custom tags |
-| `util` | Configuration and helpers |
+| `util` | Configuration, validation and helpers |
 | `exception` | Application exceptions |
+
+### Model layer
+
+| Bean | Represents | Enum used |
+| --- | --- | --- |
+| `BookBean` | A title with its copy counts | |
+| `MemberBean` | A member or administrator | `UserRole` |
+| `ReservationBean` | A request to hold a book | `ReservationStatus` |
+| `BorrowingBean` | The loan of one copy | `BorrowingStatus` |
+| `AnnouncementBean` | A notice to visitors | `AnnouncementCategory` |
+| `CategoryBean` | A subject area of books | |
+
+- **Validation:** setters accept any value. `validate()` returns messages by property name, which a
+  page can show with `${errors.title}`. An empty map means the bean is valid.
+- **Equality:** saved beans are equal when their ids match. A bean with id 0 equals only itself.
+- **Text and enums:** roles, statuses and announcement categories are stored as the enum constant's
+  name, for example `UserRole.ADMIN.name()`.
+
+The beans work with the JSP standard actions:
+
+```jsp
+<jsp:useBean id="book" class="com.bookverse.beans.BookBean" scope="request"/>
+<jsp:setProperty name="book" property="title" value="Java Programming"/>
+<jsp:getProperty name="book" property="title"/>
+```
+
+`jsp:setProperty` converts text to numbers and booleans, but not to dates or `BigDecimal`. Pass those
+as objects, for example `value="${dueDate}"`. `jsp:getProperty` does not escape HTML, so use
+`<c:out>` for text entered by users.
 
 ### Web resources (`src/main/webapp`)
 
@@ -125,11 +154,12 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
 
 ## Tests
 
-- **Unit tests** (`*Test`) cover configuration loading and database access.
+- **Unit tests** (`*Test`) cover the beans, validation, enums, configuration and database access.
+  `JspStandardActionsTest` runs `src/test/webapp/beans.jsp` in Tomcat's JSP engine.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 02
+## Next: Phase 03
 
-Planned, pending the Phase 02 instructions: the database schema and sample data, the entities, and
-the first DAOs, repositories and services.
+Planned, pending the Phase 03 instructions: the database schema and the classes that load and save the
+beans.
