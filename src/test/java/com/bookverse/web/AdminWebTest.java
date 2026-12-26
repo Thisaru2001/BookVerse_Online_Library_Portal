@@ -21,7 +21,15 @@ class AdminWebTest {
 
     @Test
     void dashboardShowsFigures() throws Exception {
-        admin.get("/admin/dashboard").assertShows("Books</a> (", "pending)", "overdue</a>)");
+        Page page = admin.get("/admin/dashboard");
+        page.assertShows("Active reservations", "Overdue loans", "database connected");
+        // Creating a member adds one to the figure and an entry to the activities
+        String figure = "stat__value\">(\\d+)</p>\\s*<p class=\"stat__label\">\\s*<a href=\"/bookverse/admin/members\"";
+        int before = Integer.parseInt(page.find(figure));
+        Browser.newMember(Browser.newEmail());
+        Page afterwards = admin.get("/admin/dashboard");
+        assertEquals(before + 1, Integer.parseInt(afterwards.find(figure)));
+        afterwards.find("(Test Member</strong>\\s*registered)");
     }
 
     @Test
@@ -29,8 +37,8 @@ class AdminWebTest {
         admin.post("/admin/books", "action", "create", "isbn", "0-306-40615-2",
                 "title", "Tom & <Jerry>", "author", "Author", "category", "Fiction",
                 "publicationYear", "1999", "totalCopies", "2").assertRedirectsTo("/admin/books");
-        Page list = admin.get("/admin/books");
-        list.assertShows("The book was saved.", "Tom &amp; &lt;Jerry&gt;");
+        Page list = admin.get("/admin/books?q=jerry");
+        list.assertShows("The book was saved.", "1 book found", "Tom &amp; &lt;Jerry&gt;");
         String id = list.find("Tom &amp;.*?action=edit&amp;id=(\\d+)");
 
         admin.get("/admin/books?action=edit&id=" + id)
@@ -72,7 +80,7 @@ class AdminWebTest {
         admin.post("/admin/categories", "action", "create", "name", "Poetry")
                 .assertRedirectsTo("/admin/categories");
         Page list = admin.get("/admin/categories");
-        String id = list.find("<td>Poetry</td>.*?action=edit&amp;id=(\\d+)");
+        String id = list.find("Poetry</td>.*?action=edit&amp;id=(\\d+)");
         admin.get("/admin/categories?action=edit&id=" + id)
                 .assertShows("Edit category", "value=\"Poetry\"");
 
@@ -106,9 +114,9 @@ class AdminWebTest {
 
     @Test
     void administratorCannotDeactivateThemselves() throws Exception {
-        String id = admin.get("/admin/members")
-                .find("admin@bookverse.test</td>.*?name=\"memberId\" value=\"(\\d+)\"");
-        admin.post("/admin/members", "action", "deactivate", "memberId", id);
+        admin.get("/admin/members").assertShows("Your own account");
+        // The page offers no button for this, but a request can still be made up
+        admin.post("/admin/members", "action", "deactivate", "memberId", "1");
 
         admin.get("/admin/members").assertShows("You cannot deactivate your own account");
     }
@@ -121,7 +129,7 @@ class AdminWebTest {
 
         admin.post("/admin/reservations", "action", "reject", "reservationId", id)
                 .assertRedirectsTo("/admin/reservations");
-        member.get("/reservations").assertShows("CANCELLED");
+        member.get("/reservations").assertShows("Cancelled");
         admin.post("/admin/reservations", "action", "approve", "reservationId", id);
         admin.get("/admin/reservations")
                 .assertShows("A reservation cannot change from CANCELLED to APPROVED");
@@ -137,7 +145,7 @@ class AdminWebTest {
         assertFalse(new Browser().get("/announcements").body().contains("Holiday closure"));
 
         admin.get("/admin/announcements?action=edit&id=" + id)
-                .assertShows("Closed next week.", "<option selected>MAINTENANCE");
+                .assertShows("Closed next week.", "value=\"MAINTENANCE\" selected");
         admin.post("/admin/announcements", "action", "update", "id", id, "title",
                 "Holiday closure", "content", "Closed.", "category", "MAINTENANCE",
                 "active", "true").assertRedirectsTo("/admin/announcements");

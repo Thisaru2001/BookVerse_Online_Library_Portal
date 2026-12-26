@@ -77,5 +77,6 @@ public class AdminCategoryServlet extends BaseController {
     private void preparePage(HttpServletRequest request, CategoryBean category) {
         request.setAttribute("category", category);
         request.setAttribute("categories", services().categories().getAllCategories());
+        request.setAttribute("bookCounts", services().categories().getBookCounts());
     }
 }

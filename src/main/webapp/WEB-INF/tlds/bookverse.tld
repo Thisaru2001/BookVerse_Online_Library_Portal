@@ -3,7 +3,7 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_1.xsd"
         version="3.1">
-    <description>BookVerse custom tags implemented in Java</description>
+    <description>BookVerse custom tags and EL functions implemented in Java</description>
     <tlib-version>1.0</tlib-version>
     <short-name>bv</short-name>
     <!-- An identifier only: it is never downloaded -->
@@ -15,4 +15,23 @@
         <tag-class>com.bookverse.tags.CurrentYearTag</tag-class>
         <body-content>empty</body-content>
     </tag>
+
+    <function>
+        <description>Formats a java.time value as a date</description>
+        <name>date</name>
+        <function-class>com.bookverse.tags.Functions</function-class>
+        <function-signature>java.lang.String date(java.time.temporal.TemporalAccessor)</function-signature>
+    </function>
+    <function>
+        <description>Formats a java.time value as a date with its time</description>
+        <name>dateTime</name>
+        <function-class>com.bookverse.tags.Functions</function-class>
+        <function-signature>java.lang.String dateTime(java.time.temporal.TemporalAccessor)</function-signature>
+    </function>
+    <function>
+        <description>Turns the name of an enum constant into a readable label</description>
+        <name>label</name>
+        <function-class>com.bookverse.tags.Functions</function-class>
+        <function-signature>java.lang.String label(java.lang.Object)</function-signature>
+    </function>
 </taglib>

@@ -17,8 +17,17 @@ public interface BookRepository extends CrudRepository<BookBean> {
      * @param keyword       the text to look for; empty for any book
      * @param category      the exact name of a category; empty for all categories
      * @param availableOnly whether to leave out books without an available copy
+     * @param limit         the greatest number of books to return
+     * @param offset        the number of books to skip
      */
-    List<BookBean> searchBooks(String keyword, String category, boolean availableOnly);
+    List<BookBean> searchBooks(String keyword, String category, boolean availableOnly,
+                               int limit, int offset);
+
+    /** Counts the books that {@link #searchBooks} would find without a limit. */
+    int countBooks(String keyword, String category, boolean availableOnly);
+
+    /** Returns the most borrowed books; among equals, the newest additions come first. */
+    List<BookBean> findPopular(int limit);
 
     List<BookBean> findAvailableBooks();
 

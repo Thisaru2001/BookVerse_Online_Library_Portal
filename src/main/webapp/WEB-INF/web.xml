@@ -26,12 +26,12 @@
         <filter-name>RequestLoggingFilter</filter-name>
         <url-pattern>/*</url-pattern>
     </filter-mapping>
-    <!-- Access control: each area admits exactly one role -->
+    <!-- Access control: each area admits only the listed roles -->
     <filter>
         <filter-name>MemberAreaFilter</filter-name>
         <filter-class>com.bookverse.filter.RoleFilter</filter-class>
         <init-param>
-            <param-name>role</param-name>
+            <param-name>roles</param-name>
             <param-value>MEMBER</param-value>
         </init-param>
     </filter>
@@ -46,13 +46,25 @@
         <filter-name>AdminAreaFilter</filter-name>
         <filter-class>com.bookverse.filter.RoleFilter</filter-class>
         <init-param>
-            <param-name>role</param-name>
+            <param-name>roles</param-name>
             <param-value>ADMIN</param-value>
         </init-param>
     </filter>
     <filter-mapping>
         <filter-name>AdminAreaFilter</filter-name>
         <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+    <filter>
+        <filter-name>ProfileFilter</filter-name>
+        <filter-class>com.bookverse.filter.RoleFilter</filter-class>
+        <init-param>
+            <param-name>roles</param-name>
+            <param-value>MEMBER, ADMIN</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>ProfileFilter</filter-name>
+        <url-pattern>/profile</url-pattern>
     </filter-mapping>
 
     <session-config>

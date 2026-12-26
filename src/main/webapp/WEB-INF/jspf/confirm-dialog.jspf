@@ -1,0 +1,11 @@
+<%-- Opened by main.js for buttons with a data-confirm attribute, included by layout.tag --%>
+<dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+        <h2 id="confirm-title">Please confirm</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="button button--secondary" value="no">Go back</button>
+            <button class="button button--danger" id="confirm-yes" value="yes">Confirm</button>
+        </div>
+    </form>
+</dialog>

@@ -116,6 +116,25 @@ class BeanValidationTest {
         assertInvalid(book.validate(), "isbn");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"https://example.com/a.png", "/assets/images/logo.svg"})
+    void acceptsCoverImageAddresses(String address) {
+        BookBean book = validBook();
+        book.setCoverImage(address);
+
+        assertInvalid(book.validate());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"cover.png", "javascript:alert(1)", "http://example.com/a.png",
+            "//example.com/a.png", "https://", "/a b.png"})
+    void rejectsOtherCoverImages(String address) {
+        BookBean book = validBook();
+        book.setCoverImage(address);
+
+        assertInvalid(book.validate(), "coverImage");
+    }
+
     @Test
     void checksPublicationYearRange() {
         BookBean book = validBook();

@@ -26,7 +26,7 @@ public class ReservationServlet extends BaseController {
         request.setAttribute("reservations", reservations);
         request.setAttribute("booksById", services().books().getBooksById(
                 reservations.stream().map(ReservationBean::getBookId).toList()));
-        render(request, response, "reservations");
+        render(request, response, "my-reservations");
     }
 
     @Override

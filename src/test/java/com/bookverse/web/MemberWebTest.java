@@ -36,7 +36,7 @@ class MemberWebTest {
     void publicPagesNeedNoLogin() throws Exception {
         Browser visitor = new Browser();
         visitor.get("/home").assertShows("Welcome to BookVerse", "Register");
-        visitor.get("/books").assertShows("Effective Java", "The Hobbit", title);
+        visitor.get("/books").assertShows("A Brief History of Time", "page 1 of ");
         visitor.get("/announcements").assertShows("Monthly reading circle");
         visitor.get("/books/details?id=" + bookId).assertShows(title, "Log in to reserve");
     }
@@ -48,15 +48,15 @@ class MemberWebTest {
                 "q=hobbit", "q=TOLKIEN", "q=978-0-547-92822-7", "category=Fantasy",
                 "q=hobbit&category=Fantasy&available=true"}) {
             Page page = visitor.get("/books/search?" + query);
-            page.assertShows("1 book(s) found", "The Hobbit");
+            page.assertShows("1 book found", "The Hobbit");
         }
-        visitor.get("/books/search?q=hobbit&category=Science").assertShows("0 book(s) found");
+        visitor.get("/books/search?q=hobbit&category=Science").assertShows("0 books found");
         visitor.get("/books/search?q=" + Browser.encode("' OR '1'='1"))
-                .assertShows("0 book(s) found");
+                .assertShows("0 books found");
         // The keyword is shown again, but never as markup
         Page script = visitor.get("/books/search?q=" + Browser.encode("\"><script>alert(1)"));
         assertFalse(script.body().contains("<script>alert"));
-        visitor.get("/books/search").assertShows("Effective Java");
+        visitor.get("/books/search").assertShows("A Brief History of Time");
     }
 
     @Test
@@ -67,8 +67,10 @@ class MemberWebTest {
         member.post("/reservations", "action", "create", "bookId", bookId)
                 .assertRedirectsTo("/reservations");
         Page list = member.get("/reservations");
-        list.assertShows("The book was reserved.", title, "PENDING", "Cancel</button>");
-        member.get("/dashboard").assertShows("Active reservations (1)", title);
+        list.assertShows("The book was reserved.", title, "Pending", "value=\"cancel\"");
+        member.get("/dashboard").find("stat__value\">(1)</p>\\s*<p class=\"stat__label\">\\s*<a href=\"/bookverse/reservations\"");
+        member.get("/books/details?id=" + bookId)
+                .assertShows("disabled", "You already have a reservation for this book");
 
         member.post("/reservations", "action", "create", "bookId", bookId)
                 .assertRedirectsTo("/reservations");
@@ -82,8 +84,8 @@ class MemberWebTest {
         member.post("/reservations", "action", "cancel", "reservationId", reservationId)
                 .assertRedirectsTo("/reservations");
         Page cancelled = member.get("/reservations");
-        cancelled.assertShows("The reservation was cancelled.", "CANCELLED");
-        assertFalse(cancelled.body().contains("Cancel</button>"));
+        cancelled.assertShows("The reservation was cancelled.", "Cancelled");
+        assertFalse(cancelled.body().contains("value=\"cancel\""));
     }
 
     @Test
@@ -96,24 +98,24 @@ class MemberWebTest {
         admin.post("/admin/reservations", "action", "approve", "reservationId", reservationId)
                 .assertRedirectsTo("/admin/reservations");
         admin.get("/admin/reservations").assertShows("The reservation was approved.", title);
-        member.get("/reservations").assertShows("APPROVED");
+        member.get("/reservations").assertShows("Approved");
 
         String memberId = admin.get("/admin/borrowings")
                 .find("<option value=\"(\\d+)\">Test Member \\(" + email);
         admin.post("/admin/borrowings", "action", "borrow", "memberId", memberId,
                 "bookId", bookId).assertRedirectsTo("/admin/borrowings");
         String borrowingId = admin.get("/admin/borrowings").find(
-                "<td>" + title + "</td>.*?name=\"borrowingId\" value=\"(\\d+)\"");
-        member.get("/borrowings").assertShows(title, "BORROWED", "0.00");
-        member.get("/books/details?id=" + bookId).assertShows("currently not available");
+                title + "</td>.*?name=\"borrowingId\" value=\"(\\d+)\"");
+        member.get("/borrowings").assertShows(title, "badge--borrowed", "0.00");
+        member.get("/books/details?id=" + bookId).assertShows("disabled", "All copies are on loan or held");
         assertFalse(member.get("/reading-history").body().contains(title));
 
         // Moves the loan into the past: it was due three days ago
         WebApp.updateDatabase("UPDATE borrowings SET borrow_date = DATEADD(DAY, -10, CURRENT_DATE),"
                 + " due_date = DATEADD(DAY, -3, CURRENT_DATE) WHERE id = ?",
                 Integer.valueOf(borrowingId));
-        member.get("/borrowings").assertShows("OVERDUE", "30.00");
-        admin.get("/admin/borrowings?overdue=true").assertShows(title, "OVERDUE");
+        member.get("/borrowings").assertShows("badge--overdue", "30.00");
+        admin.get("/admin/borrowings?overdue=true").assertShows(title, "badge--overdue");
 
         admin.post("/admin/borrowings", "action", "return", "borrowingId", borrowingId)
                 .assertRedirectsTo("/admin/borrowings");

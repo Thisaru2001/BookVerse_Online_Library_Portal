@@ -15,6 +15,7 @@ import com.bookverse.repository.jdbc.JdbcBorrowingRepository;
 import com.bookverse.repository.jdbc.JdbcCategoryRepository;
 import com.bookverse.repository.jdbc.JdbcMemberRepository;
 import com.bookverse.repository.jdbc.JdbcReservationRepository;
+import com.bookverse.repository.jdbc.JdbcStatisticsRepository;
 import com.bookverse.util.AppConfig;
 import com.bookverse.util.PasswordHasher;
 
@@ -32,7 +33,8 @@ public record ServiceRegistry(
         BookService books,
         ReservationService reservations,
         BorrowingService borrowings,
-        AnnouncementService announcements) {
+        AnnouncementService announcements,
+        StatisticsService statistics) {
 
     /** Prepares the database and connects services, repositories and configuration. */
     public static ServiceRegistry create(AppConfig config, DatabaseConnection database,
@@ -61,6 +63,7 @@ public record ServiceRegistry(
                 new BorrowingService(borrowings, books, reservations, members, access,
                         transactions, clock, config.getInt("library.loan.days"),
                         config.getDecimal("library.fine.dailyRate")),
-                new AnnouncementService(new JdbcAnnouncementRepository(jdbc), access, clock));
+                new AnnouncementService(new JdbcAnnouncementRepository(jdbc), access, clock),
+                new StatisticsService(new JdbcStatisticsRepository(jdbc), access, clock));
     }
 }

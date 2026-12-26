@@ -17,9 +17,9 @@ public class SearchBookServlet extends BaseController {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         boolean availableOnly = Boolean.parseBoolean(request.getParameter("available"));
-        request.setAttribute("books", services().books().searchBooks(
-                request.getParameter("q"), request.getParameter("category"), availableOnly));
+        request.setAttribute("bookPage", services().books().searchPage(request.getParameter("q"),
+                request.getParameter("category"), availableOnly, page(request)));
         request.setAttribute("categories", services().categories().getAllCategories());
-        render(request, response, "books/list");
+        render(request, response, "books");
     }
 }

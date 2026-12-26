@@ -23,9 +23,10 @@ public final class JdbcBookRepository implements BookRepository {
                    b.cover_image
             FROM books b JOIN categories c ON c.id = b.category_id
             """;
-    private static final String MATCHES_KEYWORD = """
-            (LOWER(b.title) LIKE ? ESCAPE '!' OR LOWER(b.author) LIKE ? ESCAPE '!'
+    private static final String MATCHES = """
+            WHERE (LOWER(b.title) LIKE ? ESCAPE '!' OR LOWER(b.author) LIKE ? ESCAPE '!'
              OR LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(b.isbn) LIKE ? ESCAPE '!')
+            AND (? = '' OR c.name = ?) AND (? = FALSE OR b.available_copies > 0)
             """;
     private static final String ORDER = "ORDER BY b.title, b.id";
 
@@ -57,13 +58,30 @@ public final class JdbcBookRepository implements BookRepository {
     }
 
     @Override
-    public List<BookBean> searchBooks(String keyword, String category, boolean availableOnly) {
+    public List<BookBean> searchBooks(String keyword, String category, boolean availableOnly,
+                                      int limit, int offset) {
         String text = containing(keyword);
-        return jdbc.query(SELECT + "WHERE " + MATCHES_KEYWORD
-                        + "AND (? = '' OR c.name = ?) AND (? = FALSE OR b.available_copies > 0) " + ORDER,
+        return jdbc.query(SELECT + MATCHES + ORDER + " LIMIT ? OFFSET ?",
                 JdbcBookRepository::map,
                 text, text, text, containing(keyword.replace("-", "")),
-                category, category, availableOnly);
+                category, category, availableOnly, limit, offset);
+    }
+
+    @Override
+    public int countBooks(String keyword, String category, boolean availableOnly) {
+        String text = containing(keyword);
+        return jdbc.queryOne("SELECT COUNT(*) FROM books b JOIN categories c ON c.id = b.category_id "
+                        + MATCHES, row -> row.getInt(1),
+                text, text, text, containing(keyword.replace("-", "")),
+                category, category, availableOnly).orElseThrow();
+    }
+
+    @Override
+    public List<BookBean> findPopular(int limit) {
+        return jdbc.query(SELECT + """
+                ORDER BY (SELECT COUNT(*) FROM borrowings l WHERE l.book_id = b.id) DESC, b.id DESC
+                LIMIT ?
+                """, JdbcBookRepository::map, limit);
     }
 
     @Override

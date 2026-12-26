@@ -22,7 +22,7 @@ A member opens `GET /reservations`.
 3. `ReservationServlet.doGet` calls `ReservationService.getReservationsByMember`.
 4. The service checks that the user may see these records and calls `ReservationRepository`.
 5. The repository runs a prepared statement and returns a list of `ReservationBean`.
-6. The servlet stores the list as a request attribute and forwards to `/WEB-INF/views/reservations.jsp`.
+6. The servlet stores the list as a request attribute and forwards to `/WEB-INF/views/my-reservations.jsp`.
 7. The JSP displays the list with EL and JSTL.
 
 ## Example 2: submitting a form
@@ -60,28 +60,36 @@ ones of related records.
 
 | Route | Method | Controller | Service | View or redirect |
 | --- | --- | --- | --- | --- |
-| `/home` | GET | `HomeServlet` | `PortalInfoService` | `home.jsp` |
+| `/home` | GET | `HomeServlet` | `StatisticsService`, `BookService`, `CategoryService`, `AnnouncementService` | `index.jsp` |
 | `/login` | GET | `LoginServlet` | | `login.jsp` |
 | `/login` | POST | `LoginServlet` | `AuthenticationService` | Requested page or dashboard |
 | `/register` | GET | `RegisterServlet` | | `register.jsp` |
 | `/register` | POST | `RegisterServlet` | `MemberService` | `/login` |
 | `/logout` | POST | `LogoutServlet` | | `/home` |
-| `/books` | GET | `BookServlet` | `BookService`, `CategoryService` | `books/list.jsp` |
-| `/books/search` | GET | `SearchBookServlet` | `BookService`, `CategoryService` | `books/list.jsp` |
-| `/books/details` | GET | `BookDetailsServlet` | `BookService` | `books/details.jsp` |
+| `/books` | GET | `BookServlet` | `BookService`, `CategoryService` | `books.jsp` |
+| `/books/search` | GET | `SearchBookServlet` | `BookService`, `CategoryService` | `books.jsp` |
+| `/books/details` | GET | `BookDetailsServlet` | `BookService`, `ReservationService` | `book-details.jsp` |
 | `/announcements` | GET | `AnnouncementServlet` | `AnnouncementService` | `announcements.jsp` |
 
-`/books/search` accepts `q` (title, author, ISBN or category), `category` and `available=true`.
+`/books/search` accepts `q` (title, author, ISBN or category), `category`, `available=true` and
+`page`. A page has 12 books.
 
 ### Members only
 
 | Route | Method | Controller | Service | View or redirect |
 | --- | --- | --- | --- | --- |
 | `/dashboard` | GET | `DashboardServlet` | `BorrowingService`, `ReservationService`, `BookService`, `AnnouncementService` | `dashboard.jsp` |
-| `/reservations` | GET | `ReservationServlet` | `ReservationService`, `BookService` | `reservations.jsp` |
+| `/reservations` | GET | `ReservationServlet` | `ReservationService`, `BookService` | `my-reservations.jsp` |
 | `/reservations` | POST `create`, `cancel` | `ReservationServlet` | `ReservationService` | `/reservations` |
-| `/borrowings` | GET | `BorrowingServlet` | `BorrowingService`, `BookService` | `borrowings.jsp` |
+| `/borrowings` | GET | `BorrowingServlet` | `BorrowingService`, `BookService` | `my-borrowings.jsp` |
 | `/reading-history` | GET | `ReadingHistoryServlet` | `BorrowingService`, `BookService` | `reading-history.jsp` |
+
+### All logged-in users
+
+| Route | Method | Controller | Service | View or redirect |
+| --- | --- | --- | --- | --- |
+| `/profile` | GET | `ProfileServlet` | `MemberService` | `profile.jsp` |
+| `/profile` | POST `update`, `password` | `ProfileServlet` | `MemberService` | `/profile` |
 
 ### Administrators only
 
@@ -89,17 +97,17 @@ After a successful POST, each controller redirects to its own route.
 
 | Route | GET | POST actions | Controller | Service | Views |
 | --- | --- | --- | --- | --- | --- |
-| `/admin/dashboard` | Figures | | `AdminDashboardServlet` | `BookService`, `MemberService`, `ReservationService`, `BorrowingService` | `admin/dashboard.jsp` |
-| `/admin/books` | List, `action=new`, `action=edit&id=` | `create`, `update`, `delete` | `AdminBookServlet` | `BookService`, `CategoryService` | `admin/books.jsp`, `admin/book-form.jsp` |
+| `/admin/dashboard` | Figures | | `AdminDashboardServlet` | `StatisticsService`, `PortalInfoService` | `admin/dashboard.jsp` |
+| `/admin/books` | List with `q` and `page`, `action=new`, `action=edit&id=` | `create`, `update`, `delete` | `AdminBookServlet` | `BookService`, `CategoryService` | `admin/books.jsp`, `admin/book-form.jsp` |
 | `/admin/categories` | List, `action=edit&id=` | `create`, `update`, `delete` | `AdminCategoryServlet` | `CategoryService` | `admin/categories.jsp` |
 | `/admin/members` | List | `activate`, `deactivate` | `AdminMemberServlet` | `MemberService` | `admin/members.jsp` |
-| `/admin/reservations` | List | `approve`, `reject` | `AdminReservationServlet` | `ReservationService`, `BookService`, `MemberService` | `admin/reservations.jsp` |
+| `/admin/reservations` | List, `pending=true` | `approve`, `reject` | `AdminReservationServlet` | `ReservationService`, `BookService`, `MemberService` | `admin/reservations.jsp` |
 | `/admin/borrowings` | List, `overdue=true` | `borrow`, `return` | `AdminBorrowingServlet` | `BorrowingService`, `BookService`, `MemberService` | `admin/borrowings.jsp` |
 | `/admin/announcements` | List, `action=new`, `action=edit&id=` | `create`, `update`, `delete` | `AdminAnnouncementServlet` | `AnnouncementService` | `admin/announcements.jsp`, `admin/announcement-form.jsp` |
 
 ## Security
 
-- **Two checks:** `RoleFilter` protects the routes, and the services check permissions again.
+- **Two checks:** `RoleFilter` protects the routes with the roles configured in `web.xml`, and the services check permissions again.
 - **Current rights:** the account is reloaded on every protected request, so a deactivated member is
   logged out at once.
 - **Session:** login starts a new session, which prevents session fixation. The cookie is `HttpOnly`

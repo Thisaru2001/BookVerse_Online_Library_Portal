@@ -1,6 +1,7 @@
 package com.bookverse.service;
 
 import com.bookverse.beans.BookBean;
+import com.bookverse.beans.BookPage;
 import com.bookverse.beans.MemberBean;
 import com.bookverse.dao.TransactionManager;
 import com.bookverse.exception.BusinessRuleException;
@@ -14,6 +15,7 @@ import com.bookverse.repository.ReservationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +28,8 @@ import java.util.stream.Collectors;
 public final class BookService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BookService.class);
+    private static final int PAGE_SIZE = 12;
+    private static final int FEATURED_BOOKS = 4;
 
     private final BookRepository books;
     private final CategoryRepository categories;
@@ -75,7 +79,30 @@ public final class BookService {
 
     /** Searches by keyword within one category; blank or null means no restriction. */
     public List<BookBean> searchBooks(String keyword, String category, boolean availableOnly) {
-        return books.searchBooks(orEmpty(keyword), orEmpty(category), availableOnly);
+        return books.searchBooks(orEmpty(keyword), orEmpty(category), availableOnly,
+                Integer.MAX_VALUE, 0);
+    }
+
+    /** Returns one page of a search. A page number that is out of range gives the nearest page. */
+    public BookPage searchPage(String keyword, String category, boolean availableOnly, int page) {
+        String text = orEmpty(keyword);
+        String name = orEmpty(category);
+        int totalBooks = books.countBooks(text, name, availableOnly);
+        int totalPages = Math.max(1, (totalBooks + PAGE_SIZE - 1) / PAGE_SIZE);
+        int current = Math.max(1, Math.min(page, totalPages));
+
+        BookPage result = new BookPage();
+        result.setBooks(new ArrayList<>(books.searchBooks(text, name, availableOnly,
+                PAGE_SIZE, (current - 1) * PAGE_SIZE)));
+        result.setPage(current);
+        result.setTotalPages(totalPages);
+        result.setTotalBooks(totalBooks);
+        return result;
+    }
+
+    /** Returns the most borrowed books, filled up with the newest ones. */
+    public List<BookBean> getFeaturedBooks() {
+        return books.findPopular(FEATURED_BOOKS);
     }
 
     /** Adds a book, of which all copies are available at first. */

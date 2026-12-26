@@ -4,7 +4,7 @@ import com.bookverse.beans.PortalInfo;
 import com.bookverse.dao.DatabaseConnection;
 import com.bookverse.util.AppConfig;
 
-/** Assembles the portal information shown on the home page. */
+/** Assembles the technical information shown on the administration dashboard. */
 public class PortalInfoService {
 
     private final AppConfig config;

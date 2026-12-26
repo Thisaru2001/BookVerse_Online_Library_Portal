@@ -16,7 +16,12 @@ public class HomeServlet extends BaseController {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("portalInfo", services().portalInfo().getPortalInfo());
-        render(request, response, "home");
+        request.setAttribute("statistics", services().statistics().getStatistics());
+        request.setAttribute("featuredBooks", services().books().getFeaturedBooks());
+        request.setAttribute("categories", services().categories().getAllCategories());
+        request.setAttribute("bookCounts", services().categories().getBookCounts());
+        request.setAttribute("announcements",
+                services().announcements().getActiveAnnouncements());
+        render(request, response, "index");
     }
 }

@@ -1,6 +1,5 @@
 package com.bookverse.controller;
 
-import com.bookverse.beans.MemberBean;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,7 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** Shows administrators the figures of the library. */
+/** Shows administrators the figures and recent activities of the library. */
 @WebServlet(name = "AdminDashboardServlet", urlPatterns = "/admin/dashboard")
 public class AdminDashboardServlet extends BaseController {
 
@@ -17,13 +16,10 @@ public class AdminDashboardServlet extends BaseController {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        MemberBean user = currentUser(request);
-        request.setAttribute("books", services().books().getAllBooks());
-        request.setAttribute("members", services().members().getAllMembers(user));
-        request.setAttribute("pendingReservations",
-                services().reservations().getPendingReservations(user));
-        request.setAttribute("overdueBorrowings",
-                services().borrowings().getOverdueBorrowings(user));
+        request.setAttribute("statistics", services().statistics().getStatistics());
+        request.setAttribute("activities",
+                services().statistics().getRecentActivities(currentUser(request)));
+        request.setAttribute("portalInfo", services().portalInfo().getPortalInfo());
         render(request, response, "admin/dashboard");
     }
 }

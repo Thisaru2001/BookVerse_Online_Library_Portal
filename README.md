@@ -4,9 +4,8 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 to 04 are complete** (foundation, model layer, database and services, controllers).
-The member and administration functions work in the browser, on simple placeholder pages. Editing a
-profile and changing a password exist only as services so far.
+**Status: Phases 01 to 05 are complete** (foundation, model layer, database and services, controllers,
+user interface).
 
 ## Technology
 
@@ -82,14 +81,14 @@ overdue and expires approved reservations that were not collected.
 | Package | Responsibility |
 | --- | --- |
 | `beans` | JavaBeans that carry data between the layers and the views |
-| `model` | Enums for roles, statuses and announcement categories |
+| `model` | Enums for roles, statuses, announcement categories and activity types |
 | `controller` | Servlets, one per route, based on `BaseController` |
 | `service` | Business rules, access checks and transaction boundaries |
 | `repository` | Interfaces for storing beans; the SQL is in `repository.jdbc` |
 | `dao` | Connection pool, prepared statements, transactions, database initialization |
 | `filter` | Request logging and role-based access control |
 | `listener` | Application startup and shutdown |
-| `tags` | Java handlers of custom tags |
+| `tags` | Java handlers of custom tags and EL functions |
 | `util` | Configuration, validation, password hashing, session and redirect helpers |
 | `exception` | Application exceptions |
 
@@ -155,19 +154,34 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 | `assets/` | CSS, JavaScript and images |
 | `WEB-INF/web.xml` | Filter, session, welcome page, error pages, JSP settings, UTF-8 |
 | `WEB-INF/views/` | JSP views and error pages |
-| `WEB-INF/tags/` | Tag files: `layout.tag` and `field.tag` |
-| `WEB-INF/tlds/` | Tag library descriptor of the Java custom tags |
-| `WEB-INF/jspf/` | JSP fragments, such as the shared `taglib` directives |
+| `WEB-INF/tags/` | Tag files: page layout and reusable components |
+| `WEB-INF/tlds/` | Tag library descriptor of the Java custom tags and functions |
+| `WEB-INF/jspf/` | Fragments: header, sidebar, messages, footer, confirmation dialog, `taglib` directives |
+
+### User interface
+
+- **Layout:** every view uses `<t:layout>`, which adds the header, messages and footer. With
+  `sidebar="true"` it also shows the menu of the user's role.
+- **Components:** tag files such as `bookCard`, `field`, `statCard`, `statusBadge`, `emptyState` and
+  `pagination`. Colours and spacing are variables at the top of `assets/css/main.css`.
+- **Covers:** a book without a cover image, or whose image cannot be loaded, gets a cover drawn from its
+  title and author.
+- **JavaScript** (`assets/js/main.js`) adds the mobile menu, immediate search filters, validation messages,
+  confirmation dialogs and closable messages. Everything else works without it, because the server
+  validates all input. Confirmation dialogs are the exception: without JavaScript there is none.
+- **Reservation status:** `EXPIRED` is shown as "Closed", because it also ends a reservation whose book was
+  collected.
 
 ### Where the assessed technologies are used
 
 | Technology | Example |
 | --- | --- |
 | Servlet | `ReservationServlet` and the other controllers |
-| JavaBean and EL | `BookBean`, read in `books/details.jsp` |
+| JavaBean and EL | `BookBean`, read in `book-details.jsp` |
 | JSTL | `c:out`, `c:choose` and `c:url` in the views, `c:redirect` in `index.jsp` |
 | Custom tag (Java and TLD) | `<bv:currentYear/>` in the footer |
-| Tag file | `<t:layout>`, the common page layout, and `<t:field>`, a form field |
+| EL function (Java and TLD) | `${bv:date(borrowing.dueDate)}`, because JSTL cannot format `java.time` dates |
+| Tag file | `<t:layout>`, the common page layout, and `<t:bookCard>`, a book in a list |
 
 Scriptlets are disabled by `scripting-invalid` in `web.xml`: a JSP that contains one fails to compile.
 
@@ -206,9 +220,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   JSP engine.
 - **Web tests** (`*WebTest`) send requests to the complete application in an embedded Tomcat: login,
   registration, access control, search, reservations, loans, administration and invalid requests.
+  `SiteCrawlerWebTest` follows every link as visitor, member and administrator, and checks each page for
+  broken links, missing files, unlabelled fields and buttons without a function.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 05
+## Next: Phase 06
 
-Planned, pending the Phase 05 instructions: the complete JSP user interface.
+Pending its instructions.

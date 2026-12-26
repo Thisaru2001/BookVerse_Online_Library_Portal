@@ -153,6 +153,15 @@ abstract class BaseController extends HttpServlet {
         }
     }
 
+    /** Returns the requested page of a list; anything but a number means the first page. */
+    protected static int page(HttpServletRequest request) {
+        try {
+            return Integer.parseInt(request.getParameter("page"));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
     protected static BadRequestException unknownAction() {
         return new BadRequestException("Unknown action");
     }

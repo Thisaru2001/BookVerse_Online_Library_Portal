@@ -26,7 +26,8 @@ public class AdminBookServlet extends BaseController {
             throws ServletException, IOException {
         switch (action(request)) {
             case "" -> {
-                request.setAttribute("books", services().books().getAllBooks());
+                request.setAttribute("bookPage", services().books().searchPage(
+                        request.getParameter("q"), null, false, page(request)));
                 render(request, response, "admin/books");
             }
             case "new" -> {

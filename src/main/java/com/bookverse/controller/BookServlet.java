@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** Lists the whole catalogue. */
+/** Lists the whole catalogue, page by page. */
 @WebServlet(name = "BookServlet", urlPatterns = "/books")
 public class BookServlet extends BaseController {
 
@@ -16,8 +16,9 @@ public class BookServlet extends BaseController {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("books", services().books().getAllBooks());
+        request.setAttribute("bookPage",
+                services().books().searchPage(null, null, false, page(request)));
         request.setAttribute("categories", services().categories().getAllCategories());
-        render(request, response, "books/list");
+        render(request, response, "books");
     }
 }

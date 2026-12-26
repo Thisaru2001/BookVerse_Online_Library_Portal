@@ -1,0 +1,30 @@
+<%-- Site header, included by layout.tag. Uses: user, isAdmin --%>
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="brand" href="<c:url value='/home'/>">
+            <img src="<c:url value='/assets/images/logo.svg'/>" alt="" width="36" height="36">
+            BookVerse
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+            <t:icon name="menu"/><span>Menu</span>
+        </button>
+        <nav class="site-nav" id="site-menu" aria-label="Main navigation">
+            <t:navLink path="/home" label="Home"/>
+            <t:navLink path="/books" label="Books"/>
+            <t:navLink path="/announcements" label="Announcements"/>
+            <c:choose>
+                <c:when test="${empty user}">
+                    <t:navLink path="/login" label="Log in"/>
+                    <a class="button button--accent" href="<c:url value='/register'/>">Register</a>
+                </c:when>
+                <c:otherwise>
+                    <t:navLink path="${isAdmin ? '/admin/dashboard' : '/dashboard'}" label="Dashboard"/>
+                    <t:navLink path="/profile" label="${user.fullName}" icon="user"/>
+                    <form method="post" action="<c:url value='/logout'/>">
+                        <button class="button button--on-dark"><t:icon name="log-out"/>Log out</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+    </div>
+</header>

@@ -17,6 +17,7 @@ public class BookBean implements Serializable {
     /** Oldest plausible year, which mainly catches typing errors. */
     private static final int MIN_PUBLICATION_YEAR = 1000;
     private static final Pattern ISBN = Pattern.compile("\\d{9}[\\dXx]|\\d{13}");
+    private static final Pattern COVER_IMAGE = Pattern.compile("(https:/)?/[^/\\\\\\s]\\S*");
 
     private int id;
     private String isbn;
@@ -126,7 +127,7 @@ public class BookBean implements Serializable {
         this.availableCopies = availableCopies;
     }
 
-    /** Returns the path of the cover image, if any. */
+    /** Returns the https address or application path of the cover image, if any. */
     public String getCoverImage() {
         return coverImage;
     }
@@ -167,6 +168,8 @@ public class BookBean implements Serializable {
                 "must be between 0 and the total number of copies");
         errors.check("available", !available || availableCopies > 0,
                 "requires at least one available copy");
+        errors.check("coverImage", coverImage == null || COVER_IMAGE.matcher(coverImage).matches(),
+                "must start with https:// or with / for a file of this application");
         errors.maxLength("title", title, 200);
         errors.maxLength("author", author, 200);
         errors.maxLength("publisher", publisher, 100);

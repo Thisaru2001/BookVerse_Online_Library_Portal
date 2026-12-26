@@ -16,6 +16,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Reservations. Approving one takes a copy out of the available copies and holds it for the
@@ -95,6 +96,11 @@ public final class ReservationService {
     public List<ReservationBean> getAllReservations(MemberBean actor) {
         access.requireAdmin(actor);
         return reservations.findAll();
+    }
+
+    /** Finds the acting member's pending or approved reservation of a book. */
+    public Optional<ReservationBean> findActiveReservation(MemberBean actor, int bookId) {
+        return reservations.findActive(access.requireMember(actor).getId(), bookId);
     }
 
     /** Returns the reservations that wait for a decision. */

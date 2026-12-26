@@ -21,7 +21,9 @@ public class AdminReservationServlet extends BaseController {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         MemberBean user = currentUser(request);
-        List<ReservationBean> reservations = services().reservations().getAllReservations(user);
+        List<ReservationBean> reservations = Boolean.parseBoolean(request.getParameter("pending"))
+                ? services().reservations().getPendingReservations(user)
+                : services().reservations().getAllReservations(user);
         request.setAttribute("reservations", reservations);
         request.setAttribute("booksById", services().books().getBooksById(
                 reservations.stream().map(ReservationBean::getBookId).toList()));

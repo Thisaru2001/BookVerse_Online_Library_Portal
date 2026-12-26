@@ -1,0 +1,28 @@
+<%-- Menu of the member or administration area, included by layout.tag. Uses: isAdmin --%>
+<aside class="sidebar">
+    <c:choose>
+        <c:when test="${isAdmin}">
+            <nav aria-label="Administration">
+                <t:navLink path="/admin/dashboard" label="Dashboard" icon="dashboard"/>
+                <t:navLink path="/admin/books" label="Books" icon="book"/>
+                <t:navLink path="/admin/categories" label="Categories" icon="tag"/>
+                <t:navLink path="/admin/members" label="Members" icon="users"/>
+                <t:navLink path="/admin/reservations" label="Reservations" icon="bookmark"/>
+                <t:navLink path="/admin/borrowings" label="Loans" icon="clock"/>
+                <t:navLink path="/admin/announcements" label="Announcements" icon="megaphone"/>
+                <t:navLink path="/profile" label="Profile" icon="user"/>
+            </nav>
+        </c:when>
+        <c:otherwise>
+            <nav aria-label="My library">
+                <t:navLink path="/dashboard" label="Dashboard" icon="dashboard"/>
+                <t:navLink path="/books" label="Browse books" icon="book"/>
+                <t:navLink path="/reservations" label="My reservations" icon="bookmark"/>
+                <t:navLink path="/borrowings" label="My loans" icon="clock"/>
+                <t:navLink path="/reading-history" label="Reading history" icon="history"/>
+                <t:navLink path="/announcements" label="Announcements" icon="megaphone"/>
+                <t:navLink path="/profile" label="Profile" icon="user"/>
+            </nav>
+        </c:otherwise>
+    </c:choose>
+</aside>

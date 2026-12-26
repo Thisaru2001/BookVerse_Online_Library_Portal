@@ -43,11 +43,11 @@ class PortalIT {
                 .firstValue("Content-Type").orElseThrow().toLowerCase().replace(" ", ""));
         String body = response.body();
         assertTrue(body.contains("<title>Home | BookVerse</title>"), body);
-        assertTrue(body.contains("Connected"), body);
+        assertTrue(body.contains("Atomic Habits"), body);
         // Written by the custom tag <bv:currentYear/>
         assertTrue(body.contains("&copy; " + Year.now().getValue()), body);
         // No tag or expression may reach the browser unprocessed
-        assertFalse(body.contains("${") || body.contains("<c:") || body.contains("<bv:"), body);
+        assertFalse(body.contains("${") || body.contains("<c:") || body.contains("<bv:") || body.contains("<t:"), body);
     }
 
     @Test

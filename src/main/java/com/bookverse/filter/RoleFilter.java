@@ -14,21 +14,26 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Admits only users with exactly the role named by the init parameter {@code role}. Declared
- * twice in web.xml: for the member area and for the administration area.
+ * Admits only users with one of the roles in the init parameter {@code roles}. Declared in
+ * web.xml for the member area, the administration area and the profile page.
  */
 public class RoleFilter extends HttpFilter {
 
     private static final long serialVersionUID = 1L;
 
-    private UserRole requiredRole;
+    private transient Set<String> admittedRoles;
 
     @Override
     public void init() {
         // Fails at startup if the parameter is missing or misspelt
-        requiredRole = UserRole.valueOf(getInitParameter("role"));
+        admittedRoles = Arrays.stream(getInitParameter("roles").split(","))
+                .map(name -> UserRole.valueOf(name.strip()).name())
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
@@ -40,7 +45,7 @@ public class RoleFilter extends HttpFilter {
         MemberBean user = reload(request);
         if (user == null) {
             response.sendRedirect(request.getContextPath() + loginPath(request));
-        } else if (requiredRole.name().equals(user.getRole())) {
+        } else if (admittedRoles.contains(user.getRole())) {
             chain.doFilter(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);

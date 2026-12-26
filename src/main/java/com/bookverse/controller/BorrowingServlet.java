@@ -25,6 +25,6 @@ public class BorrowingServlet extends BaseController {
         request.setAttribute("borrowings", borrowings);
         request.setAttribute("booksById", services().books().getBooksById(
                 borrowings.stream().map(BorrowingBean::getBookId).toList()));
-        render(request, response, "borrowings");
+        render(request, response, "my-borrowings");
     }
 }

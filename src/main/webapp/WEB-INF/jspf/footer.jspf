@@ -1,0 +1,10 @@
+<%-- Site footer, included by layout.tag --%>
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+        <p>&copy; <bv:currentYear/> BookVerse Online Library Portal</p>
+        <nav aria-label="Footer">
+            <a href="<c:url value='/books'/>">Catalogue</a>
+            <a href="<c:url value='/announcements'/>">Announcements</a>
+        </nav>
+    </div>
+</footer>

@@ -30,6 +30,11 @@ public final class CategoryService {
         return categories.findAll();
     }
 
+    /** Returns the number of books by category id; empty categories are left out. */
+    public Map<Integer, Integer> getBookCounts() {
+        return categories.countBooks();
+    }
+
     public CategoryBean getCategory(int id) {
         return categories.findById(id).orElseThrow(CategoryService::notFound);
     }

@@ -3,6 +3,7 @@ package com.bookverse.service;
 import com.bookverse.TestPortal;
 import com.bookverse.beans.AnnouncementBean;
 import com.bookverse.beans.BookBean;
+import com.bookverse.beans.BookPage;
 import com.bookverse.beans.CategoryBean;
 import com.bookverse.beans.MemberBean;
 import com.bookverse.exception.AccessDeniedException;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -124,6 +126,37 @@ class BookServiceTest {
         assertEquals(List.of("Cosmos"), titles(books.searchBooks("978-0-345-53943-4")));
         assertEquals(18, books.searchBooks(" ").size());
         assertEquals(18, books.searchBooks(null).size());
+    }
+
+    @Test
+    void pagesThroughTheCatalogue() {
+        BookPage first = books.searchPage(null, null, false, 1);
+        BookPage second = books.searchPage(null, null, false, 2);
+
+        assertEquals(18, first.getTotalBooks());
+        assertEquals(2, first.getTotalPages());
+        assertEquals(12, first.getBooks().size());
+        assertEquals(6, second.getBooks().size());
+        List<BookBean> together = new ArrayList<>(first.getBooks());
+        together.addAll(second.getBooks());
+        assertEquals(books.getAllBooks(), together);
+
+        assertEquals(1, books.searchPage(null, null, false, -5).getPage());
+        assertEquals(2, books.searchPage(null, null, false, 99).getPage());
+        BookPage empty = books.searchPage("no such book", null, false, 1);
+        assertEquals(0, empty.getTotalBooks());
+        assertEquals(1, empty.getTotalPages());
+        assertEquals(4, books.searchPage(null, "Fiction", false, 1).getTotalBooks());
+    }
+
+    @Test
+    void mostBorrowedBooksAreFeaturedFirst() {
+        portal.services.borrowings().borrowBook(admin, portal.nimal().getId(), 1);
+        portal.services.borrowings().borrowBook(admin, portal.amara().getId(), 1);
+        portal.services.borrowings().borrowBook(admin, portal.nimal().getId(), 2);
+
+        assertEquals(List.of(1, 2, 18, 17),
+                books.getFeaturedBooks().stream().map(BookBean::getId).toList());
     }
 
     @Test

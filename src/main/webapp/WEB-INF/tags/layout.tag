@@ -1,9 +1,14 @@
-<%@ tag description="Common page layout: head, header, main content and footer" pageEncoding="UTF-8" body-content="scriptless" %>
+<%@ tag description="Common page layout: head, header, optional sidebar, messages, content and footer" pageEncoding="UTF-8" body-content="scriptless" %>
 <%@ tag import="com.bookverse.model.UserRole" %>
 <%@ attribute name="title" required="true" description="Page title shown in the browser tab" %>
+<%@ attribute name="sidebar" type="java.lang.Boolean" description="Whether to show the menu of the logged-in user's area" %>
 <%-- The include-prelude of web.xml applies to JSP pages only, so a tag file declares its own libraries --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="bv" uri="https://bookverse.com/tags" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="user" value="${sessionScope.currentUser}"/>
+<c:set var="isAdmin" value="${user.role == UserRole.ADMIN.name()}"/>
+<c:set var="hasSidebar" value="${sidebar and not empty user}"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,45 +17,26 @@
     <title><c:out value="${title}"/> | BookVerse</title>
     <link rel="icon" type="image/svg+xml" href="<c:url value='/assets/images/logo.svg'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/main.css'/>">
+    <%-- Menus are collapsed only if the script that opens them can run --%>
+    <script>document.documentElement.classList.add("js");</script>
     <script src="<c:url value='/assets/js/main.js'/>" defer></script>
 </head>
 <body>
-<header class="site-header">
-    <div class="container site-header__inner">
-        <a class="brand" href="<c:url value='/home'/>">
-            <img src="<c:url value='/assets/images/logo.svg'/>" alt="" width="32" height="32">
-            BookVerse
-        </a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a class="nav-link" href="<c:url value='/home'/>">Home</a>
-            <a class="nav-link" href="<c:url value='/books'/>">Books</a>
-            <a class="nav-link" href="<c:url value='/announcements'/>">Announcements</a>
-            <c:choose>
-                <c:when test="${empty sessionScope.currentUser}">
-                    <a class="nav-link" href="<c:url value='/login'/>">Log in</a>
-                    <a class="nav-link" href="<c:url value='/register'/>">Register</a>
-                </c:when>
-                <c:otherwise>
-                    <c:url var="dashboardUrl" value="${sessionScope.currentUser.role == UserRole.ADMIN.name() ? '/admin/dashboard' : '/dashboard'}"/>
-                    <a class="nav-link" href="${dashboardUrl}">Dashboard</a>
-                    <form method="post" action="<c:url value='/logout'/>">
-                        <button class="link-button">Log out</button>
-                    </form>
-                </c:otherwise>
-            </c:choose>
-        </nav>
-    </div>
-</header>
-<main class="container">
-    <c:if test="${not empty requestScope.flash}">
-        <p class="message ${requestScope.flash.error ? 'message--error' : 'message--ok'}" role="status">
-            <c:out value="${requestScope.flash.text}"/>
-        </p>
-    </c:if>
-    <jsp:doBody/>
-</main>
-<footer class="site-footer">
-    <div class="container">&copy; <bv:currentYear/> BookVerse Online Library Portal</div>
-</footer>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<%@ include file="/WEB-INF/jspf/header.jspf" %>
+<%@ include file="/WEB-INF/jspf/flash.jspf" %>
+<c:choose>
+    <c:when test="${hasSidebar}">
+        <div class="container with-sidebar">
+            <%@ include file="/WEB-INF/jspf/sidebar.jspf" %>
+            <main id="main-content" tabindex="-1"><jsp:doBody/></main>
+        </div>
+    </c:when>
+    <c:otherwise>
+        <main id="main-content" tabindex="-1"><jsp:doBody/></main>
+    </c:otherwise>
+</c:choose>
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>
+<%@ include file="/WEB-INF/jspf/confirm-dialog.jspf" %>
 </body>
 </html>

@@ -7,7 +7,9 @@ import com.bookverse.repository.CategoryRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Stores categories in the {@code categories} table. */
 public final class JdbcCategoryRepository implements CategoryRepository {
@@ -39,6 +41,13 @@ public final class JdbcCategoryRepository implements CategoryRepository {
     public boolean hasBooks(int id) {
         return jdbc.queryOne("SELECT 1 FROM books WHERE category_id = ? LIMIT 1",
                 row -> true, id).isPresent();
+    }
+
+    @Override
+    public Map<Integer, Integer> countBooks() {
+        return jdbc.query("SELECT category_id, COUNT(*) FROM books GROUP BY category_id",
+                        row -> Map.entry(row.getInt(1), row.getInt(2))).stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     @Override

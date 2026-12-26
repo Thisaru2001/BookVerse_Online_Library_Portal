@@ -1,0 +1,8 @@
+<%-- Result of the last form submission, included by layout.tag. main.js adds closing and hiding --%>
+<c:if test="${not empty requestScope.flash}">
+    <div class="toast ${requestScope.flash.error ? 'toast--error' : 'toast--ok'}"
+         role="${requestScope.flash.error ? 'alert' : 'status'}">
+        <t:icon name="${requestScope.flash.error ? 'alert' : 'check'}"/>
+        <p><c:out value="${requestScope.flash.text}"/></p>
+    </div>
+</c:if>
