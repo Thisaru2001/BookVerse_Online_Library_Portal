@@ -15,6 +15,7 @@
                 <t:navLink path="/admin/jsp-demo" label="Objects and actions" icon="code"/>
                 <t:navLink path="/admin/el-demo" label="EL operators" icon="code"/>
                 <t:navLink path="/admin/bean-scope-demo" label="Bean scopes" icon="code"/>
+                <t:navLink path="/admin/jstl-demo" label="JSTL Core tags" icon="code"/>
             </nav>
         </c:when>
         <c:otherwise>

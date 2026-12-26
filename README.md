@@ -4,8 +4,8 @@ An online library portal built with JSP, Jakarta Servlets, JavaBeans, Expression
 custom tags and tag files in an MVC architecture. It is an academic project for the
 Web Component Development II assessment.
 
-**Status: Phases 01 to 06 are complete** (foundation, model layer, database and services, controllers,
-user interface, Expression Language and standard actions).
+**Status: Phases 01 to 07 are complete** (foundation, model layer, database and services, controllers,
+user interface, Expression Language and standard actions, JSTL Core tags).
 
 ## Technology
 
@@ -178,7 +178,7 @@ The schema is in `src/main/resources/db/schema.sql`. All tables have creation an
 | --- | --- |
 | Servlet | `ReservationServlet` and the other controllers |
 | JavaBean and EL | `BookBean`, read in `book-details.jsp` |
-| JSTL | `c:out`, `c:choose` and `c:url` in the views, `c:redirect` in `index.jsp` |
+| JSTL | See [JSTL Core tags](#jstl-core-tags) |
 | Custom tag (Java and TLD) | `<bv:currentYear/>` in the footer |
 | EL function (Java and TLD) | `${bv:date(borrowing.dueDate)}`, because JSTL cannot format `java.time` dates |
 | Tag file | `<t:layout>`, the common page layout, and `<t:bookCard>`, a book in a list |
@@ -335,6 +335,88 @@ Expected output of `forward-target.jsp`, reached by the buttons on `/admin/jsp-d
 | `${requestScope.servletNote}` | `Set by the servlet in request scope` | `(empty)` |
 | `${pageScope.pageNote}` | `(empty)` | `(empty)` |
 
+## JSTL Core tags
+
+`/admin/jstl-demo` (`AdminJstlDemoServlet`) shows the source code and the live result of every tag below.
+All pages use the Jakarta version of the library, which matches Tomcat 10.1:
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+```
+
+`WEB-INF/jspf/taglibs.jspf` contains this line and `web.xml` includes it before every page. Tag files
+declare the library themselves.
+
+| Tag | Purpose | Used in the portal |
+| --- | --- | --- |
+| `c:out` | Writes a text with HTML escaped | All texts entered by users, such as titles and names |
+| `c:set` | Creates a variable or sets a bean property | `isNew` in `admin/book-form.jsp` |
+| `c:remove` | Deletes a variable | `bookTitle` after its loop in `admin/dashboard.jsp` |
+| `c:if` | Shows its content under one condition | Overdue warning in `dashboard.jsp`, empty catalogue in `books.jsp` |
+| `c:choose`, `c:when`, `c:otherwise` | Chooses one of several contents | Availability of a book in `availability.tag` |
+| `c:forEach` | Repeats its content for each element | Books, members, reservations and loans |
+| `c:catch` | Stores an exception in a variable | Demonstration only |
+| `c:url` | Adds the context path to an address | All links and form targets |
+| `c:param` | Adds an encoded parameter | Page links in `pagination.tag` |
+| `c:import` | Inserts the output of another page | Library rules in `my-borrowings.jsp` and `my-reservations.jsp` |
+| `c:redirect` | Sends the browser to another address | `index.jsp`, which leads to `/home` |
+
+**Escaping.** Expected output in the browser: `<b>Great</b> & useful`, as text and not in bold.
+
+```jsp
+<c:set var="comment" value="<b>Great</b> & useful"/>
+<c:out value="${comment}"/>
+```
+
+**Lists and conditions.** Expected output: one line per book, such as `1. 1984 Available`, or the message if
+nothing was found.
+
+```jsp
+<c:forEach var="book" items="${books}" varStatus="loop">
+    ${loop.count}. <c:out value="${book.title}"/>
+    <c:choose>
+        <c:when test="${book.available}">Available</c:when>
+        <c:when test="${book.totalCopies == 0}">No copies</c:when>
+        <c:otherwise>All lent or held</c:otherwise>
+    </c:choose>
+</c:forEach>
+<c:if test="${empty books}">No book contains this word.</c:if>
+```
+
+**Addresses.** Expected output: `/bookverse/books/search?q=C%23+%26+Java`
+
+```jsp
+<c:url var="searchUrl" value="/books/search">
+    <c:param name="q" value="C# & Java"/>
+</c:url>
+<c:out value="${searchUrl}"/>
+```
+
+**Errors.** Expected output: `This is not a number.`
+
+```jsp
+<c:catch var="numberError">
+    <fmt:parseNumber var="copies" value="three" parseLocale="en"/>
+</c:catch>
+<c:if test="${not empty numberError}">This is not a number.</c:if>
+```
+
+**Import.** Expected output: `You can keep a book for 14 days. ...`
+
+```jsp
+<c:import url="/WEB-INF/views/shared/library-rules.jsp">
+    <c:param name="topic" value="loans"/>
+</c:import>
+```
+
+Limits that the project keeps:
+
+- JSTL decides what a page displays, never what a user may do. `RoleFilter` and the services check
+  permissions, even if a button is hidden.
+- Library rules stay in the services. For example, the servlet and not the page counts overdue loans.
+- `c:catch` does not replace validation, which happens before a page is shown.
+- The address of `c:import` is always fixed. One taken from a request would let visitors read internal pages.
+
 ## Demo accounts
 
 These accounts are created with a new database, **for local academic testing only**. Never deploy the
@@ -373,10 +455,11 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
   `SiteCrawlerWebTest` follows every link as visitor, member and administrator, and checks each page for
   broken links, missing files, unlabelled fields and buttons without a function.
   `JspDemoWebTest` checks the results on the demonstration pages, including that users do not see each
-  other's session beans.
+  other's session beans. `JstlWebTest` does the same for the JSTL tags, on the demonstration page and in
+  the portal.
 - **Integration tests** (`*IT`) request the pages of the packaged WAR on a real Tomcat 10.1. They use
   port 18080 and an in-memory database, so they do not touch development data.
 
-## Next: Phase 07
+## Next: Phase 08
 
 Pending its instructions.

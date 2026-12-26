@@ -116,6 +116,7 @@ class MemberServiceTest {
         assertThrows(AccessDeniedException.class, () -> members.getMember(nimal, amara.getId()));
         assertThrows(AccessDeniedException.class, () -> members.updateProfile(amara, changes));
         assertThrows(AccessDeniedException.class, () -> members.getAllMembers(nimal));
+        assertThrows(AccessDeniedException.class, () -> members.getNewestMembers(nimal, 5));
 
         MemberBean updated = members.updateProfile(nimal, changes);
         assertEquals("Kamal Fernando", updated.getFullName());

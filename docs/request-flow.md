@@ -97,7 +97,7 @@ After a successful POST, each controller redirects to its own route.
 
 | Route | GET | POST actions | Controller | Service | Views |
 | --- | --- | --- | --- | --- | --- |
-| `/admin/dashboard` | Figures | | `AdminDashboardServlet` | `StatisticsService`, `PortalInfoService` | `admin/dashboard.jsp` |
+| `/admin/dashboard` | Figures | | `AdminDashboardServlet` | `StatisticsService`, `PortalInfoService`, `ReservationService`, `MemberService`, `BookService` | `admin/dashboard.jsp` |
 | `/admin/books` | List with `q` and `page`, `action=new`, `action=edit&id=` | `create`, `update`, `delete` | `AdminBookServlet` | `BookService`, `CategoryService` | `admin/books.jsp`, `admin/book-form.jsp` |
 | `/admin/categories` | List, `action=edit&id=` | `create`, `update`, `delete` | `AdminCategoryServlet` | `CategoryService` | `admin/categories.jsp` |
 | `/admin/members` | List | `activate`, `deactivate` | `AdminMemberServlet` | `MemberService` | `admin/members.jsp` |
@@ -107,6 +107,7 @@ After a successful POST, each controller redirects to its own route.
 | `/admin/jsp-demo` | Demonstration, `example=forward`, `example=result` | `redirect` | `AdminJspDemoServlet` | `BookService`, `CategoryService` | `admin/jsp-demo.jsp`, `admin/demo/*.jsp` |
 | `/admin/el-demo` | Demonstration | | `AdminElDemoServlet` | `BookService`, `CategoryService` | `admin/el-demo.jsp` |
 | `/admin/bean-scope-demo` | Demonstration | | `AdminBeanScopeDemoServlet` | `BookService` | `admin/bean-scope-demo.jsp` |
+| `/admin/jstl-demo` | Demonstration, `q=`, `copies=` | `redirect` | `AdminJstlDemoServlet` | `BookService`, `MemberService`, `ReservationService` | `admin/jstl-demo.jsp`, `admin/demo/jstl-redirect.jsp` |
 
 ## Security
 

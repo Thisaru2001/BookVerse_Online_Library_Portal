@@ -50,6 +50,12 @@ public final class JdbcMemberRepository implements MemberRepository {
     }
 
     @Override
+    public List<MemberBean> findNewest(int limit) {
+        return jdbc.query(SELECT + "ORDER BY created_at DESC, id DESC LIMIT ?",
+                JdbcMemberRepository::map, limit);
+    }
+
+    @Override
     public void save(MemberBean member) {
         member.setId(jdbc.insert("""
                 INSERT INTO members (full_name, email, password_hash, phone, address, role, active)

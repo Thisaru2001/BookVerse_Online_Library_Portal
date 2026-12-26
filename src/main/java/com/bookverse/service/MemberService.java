@@ -75,6 +75,13 @@ public final class MemberService {
         return members.findAll().stream().map(MemberService::withoutPasswordHash).toList();
     }
 
+    /** Returns the most recently created accounts, latest first. */
+    public List<MemberBean> getNewestMembers(MemberBean actor, int limit) {
+        access.requireAdmin(actor);
+        return members.findNewest(limit).stream()
+                .map(MemberService::withoutPasswordHash).toList();
+    }
+
     /** Returns the members with these ids by id, to show names next to loans or reservations. */
     public Map<Integer, MemberBean> getMembersById(MemberBean actor, Collection<Integer> ids) {
         access.requireAdmin(actor);

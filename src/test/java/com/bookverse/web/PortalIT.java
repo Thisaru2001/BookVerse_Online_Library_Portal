@@ -107,6 +107,7 @@ class PortalIT {
                 "/admin/jsp-demo", "Suggested by Library Administrator",
                 "/admin/jsp-demo?example=forward", "Reached by a forward",
                 "/admin/el-demo", "30.00",
+                "/admin/jstl-demo", "q=C%23+%26+Java",
                 "/admin/bean-scope-demo", "Page scope: not visible");
         for (Map.Entry<String, String> page : expected.entrySet()) {
             HttpResponse<String> response = admin.send(

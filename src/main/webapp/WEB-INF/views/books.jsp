@@ -23,20 +23,18 @@
         <p class="muted" role="status">
             ${bookPage.totalBooks} ${bookPage.totalBooks == 1 ? 'book' : 'books'} found<c:if test="${bookPage.totalPages > 1}">, page ${bookPage.page} of ${bookPage.totalPages}</c:if>
         </p>
-        <c:choose>
-            <c:when test="${empty bookPage.books}">
-                <t:emptyState title="No book matches your search" icon="search">
-                    <p>Try another word or remove a filter.</p>
-                    <a class="button button--secondary" href="<c:url value='/books'/>">Show all books</a>
-                </t:emptyState>
-            </c:when>
-            <c:otherwise>
-                <h2 class="visually-hidden">Results</h2>
-                <div class="book-grid">
-                    <c:forEach var="book" items="${bookPage.books}"><t:bookCard book="${book}"/></c:forEach>
-                </div>
-                <t:pagination bookPage="${bookPage}" path="/books/search"/>
-            </c:otherwise>
-        </c:choose>
+        <c:if test="${empty bookPage.books}">
+            <t:emptyState title="No book matches your search" icon="search">
+                <p>Try another word or remove a filter.</p>
+                <a class="button button--secondary" href="<c:url value='/books'/>">Show all books</a>
+            </t:emptyState>
+        </c:if>
+        <c:if test="${not empty bookPage.books}">
+            <h2 class="visually-hidden">Results</h2>
+            <div class="book-grid">
+                <c:forEach var="book" items="${bookPage.books}"><t:bookCard book="${book}"/></c:forEach>
+            </div>
+            <t:pagination bookPage="${bookPage}" path="/books/search"/>
+        </c:if>
     </div>
 </t:layout>

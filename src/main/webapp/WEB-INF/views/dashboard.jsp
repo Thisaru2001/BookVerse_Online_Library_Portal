@@ -2,6 +2,11 @@
 <%-- View of DashboardServlet. Model: borrowings, overdueCount, history, reservations, booksById, recentlyViewed, announcements --%>
 <t:layout title="Dashboard" sidebar="true">
     <h1>Welcome, <c:out value="${sessionScope.currentUser.fullName}"/></h1>
+    <c:if test="${overdueCount > 0}">
+        <p class="alert" id="overdue-warning"><t:icon name="alert"/>
+            <span>${overdueCount == 1 ? 'One book is' : 'Some books are'} overdue. Please return ${overdueCount == 1 ? 'it' : 'them'} soon: the fine grows every day.
+                <a href="<c:url value='/borrowings'/>">See my loans</a></span></p>
+    </c:if>
     <div class="stats">
         <t:statCard label="Active reservations" value="${fn:length(reservations)}" icon="bookmark" path="/reservations"/>
         <t:statCard label="Current loans" value="${fn:length(borrowings)}" icon="book" path="/borrowings"/>
@@ -30,15 +35,21 @@
             </c:choose>
         </section>
         <section class="card">
-            <h2>Reading activity</h2>
+            <h2>Reservations</h2>
             <c:choose>
-                <c:when test="${empty history}"><t:emptyState title="Books you return will be listed here" icon="history"/></c:when>
+                <c:when test="${empty reservations}"><t:emptyState title="You have no active reservations" icon="bookmark"/></c:when>
                 <c:otherwise>
-                    <ul class="item-list">
-                        <c:forEach var="borrowing" items="${history}" end="3">
+                    <ul class="item-list" id="reservation-status">
+                        <c:forEach var="reservation" items="${reservations}" end="3">
                             <li>
-                                <a href="<c:url value='/books/details?id=${borrowing.bookId}'/>"><c:out value="${booksById[borrowing.bookId].title}"/></a>
-                                <span class="muted">Returned ${bv:date(borrowing.returnDate)}</span>
+                                <a href="<c:url value='/books/details?id=${reservation.bookId}'/>"><c:out value="${booksById[reservation.bookId].title}"/></a>
+                                <t:reservationStatus status="${reservation.status}"/>
+                                <span class="muted">
+                                    <c:choose>
+                                        <c:when test="${reservation.status == ReservationStatus.APPROVED.name()}">Collect by ${bv:dateTime(reservation.expiryDate)}</c:when>
+                                        <c:otherwise>Waiting for the library</c:otherwise>
+                                    </c:choose>
+                                </span>
                             </li>
                         </c:forEach>
                     </ul>
@@ -46,6 +57,23 @@
             </c:choose>
         </section>
     </div>
+
+    <section class="card section">
+        <h2>Reading activity</h2>
+        <c:choose>
+            <c:when test="${empty history}"><t:emptyState title="Books you return will be listed here" icon="history"/></c:when>
+            <c:otherwise>
+                <ul class="item-list">
+                    <c:forEach var="borrowing" items="${history}" end="3">
+                        <li>
+                            <a href="<c:url value='/books/details?id=${borrowing.bookId}'/>"><c:out value="${booksById[borrowing.bookId].title}"/></a>
+                            <span class="muted">Returned ${bv:date(borrowing.returnDate)}</span>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
 
     <c:if test="${not empty recentlyViewed}">
         <section class="section">

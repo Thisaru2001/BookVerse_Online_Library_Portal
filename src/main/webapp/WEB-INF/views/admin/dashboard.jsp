@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%-- View of AdminDashboardServlet. Model: statistics, activities, portalInfo --%>
+<%-- View of AdminDashboardServlet. Model: statistics, activities, pendingReservations, booksById, membersById, newestMembers, featuredBooks, portalInfo --%>
 <t:layout title="Administration" sidebar="true">
     <h1>Administration</h1>
     <div class="stats">
@@ -37,5 +37,61 @@
             </ul>
             <p class="muted">Version <c:out value="${portalInfo.version}"/>, database ${portalInfo.databaseAvailable ? 'connected' : 'unavailable'}</p>
         </section>
+        <section class="card">
+            <h2>Pending reservations</h2>
+            <c:if test="${empty pendingReservations}"><t:emptyState title="No reservation is waiting" icon="bookmark"/></c:if>
+            <c:if test="${not empty pendingReservations}">
+                <ul class="item-list" id="pending-reservations">
+                    <c:forEach var="reservation" items="${pendingReservations}" end="4">
+                        <c:set var="bookTitle" value="${booksById[reservation.bookId].title}"/>
+                        <li>
+                            <span><c:out value="${bookTitle}"/><br><span class="muted"><c:out value="${membersById[reservation.memberId].fullName}"/></span></span>
+                            <%-- The service checks again whether a copy is available --%>
+                            <c:choose>
+                                <c:when test="${booksById[reservation.bookId].available}">
+                                    <form method="post" action="<c:url value='/admin/reservations'/>">
+                                        <input type="hidden" name="reservationId" value="${reservation.id}">
+                                        <button class="button button--small" name="action" value="approve">Approve<span class="visually-hidden"> <c:out value="${bookTitle}"/></span></button>
+                                    </form>
+                                </c:when>
+                                <c:otherwise><span class="badge badge--neutral">No copy available</span></c:otherwise>
+                            </c:choose>
+                        </li>
+                    </c:forEach>
+                </ul>
+                <c:remove var="bookTitle"/>
+                <a href="<c:url value='/admin/reservations?pending=true'/>">All pending reservations</a>
+            </c:if>
+        </section>
+        <section class="card">
+            <h2>Newest accounts</h2>
+            <ul class="item-list" id="newest-members">
+                <c:forEach var="member" items="${newestMembers}">
+                    <li>
+                        <span><c:out value="${member.fullName}"/></span>
+                        <c:if test="${not member.active}"><span class="badge badge--neutral">Deactivated</span></c:if>
+                        <span class="muted">${bv:date(member.createdAt)}</span>
+                    </li>
+                </c:forEach>
+            </ul>
+            <a href="<c:url value='/admin/members'/>">All members</a>
+        </section>
     </div>
+    <section class="card section">
+        <h2>Featured on the home page</h2>
+        <c:if test="${empty featuredBooks}"><t:emptyState title="The catalogue is still empty" icon="book"/></c:if>
+        <ul class="item-list" id="featured-books">
+            <c:forEach var="book" items="${featuredBooks}">
+                <c:url var="editUrl" value="/admin/books">
+                    <c:param name="action" value="edit"/>
+                    <c:param name="id" value="${book.id}"/>
+                </c:url>
+                <li>
+                    <span><c:out value="${book.title}"/></span>
+                    <t:availability book="${book}"/>
+                    <a href="<c:out value='${editUrl}'/>">Edit<span class="visually-hidden"> <c:out value="${book.title}"/></span></a>
+                </li>
+            </c:forEach>
+        </ul>
+    </section>
 </t:layout>

@@ -41,10 +41,14 @@ final class Browser {
 
         /** Returns the first group of the pattern, for example the id in a hidden field. */
         String find(String regex) {
-            Matcher matcher = Pattern.compile(regex, Pattern.DOTALL).matcher(body);
-            assertTrue(matcher.find(), () -> "No match for " + regex + " in " + body);
-            return matcher.group(1);
+            return Browser.find(body, regex);
         }
+    }
+
+    static String find(String text, String regex) {
+        Matcher matcher = Pattern.compile(regex, Pattern.DOTALL).matcher(text);
+        assertTrue(matcher.find(), () -> "No match for " + regex + " in " + text);
+        return matcher.group(1);
     }
 
     static Browser admin() throws Exception {

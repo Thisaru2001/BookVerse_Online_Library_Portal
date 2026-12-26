@@ -10,7 +10,9 @@
             </t:emptyState>
         </c:when>
         <c:otherwise>
-            <p class="muted">You can keep a book for ${applicationScope.applicationInfo.loanDays} days. Each day after the due date costs ${applicationScope.applicationInfo.dailyFine}, until you return the book at the library desk.</p>
+            <p class="muted">
+                <c:import url="/WEB-INF/views/shared/library-rules.jsp"><c:param name="topic" value="loans"/></c:import>
+            </p>
             <table class="card table">
                 <thead><tr><th scope="col">Book</th><th scope="col">Borrowed</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Fine so far</th></tr></thead>
                 <tbody>

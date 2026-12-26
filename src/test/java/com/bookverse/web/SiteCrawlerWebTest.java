@@ -28,7 +28,7 @@ class SiteCrawlerWebTest {
     private static final Set<String> FORM_TARGETS = Set.of("/login", "/register", "/logout",
             "/profile", "/reservations", "/books/search", "/admin/books", "/admin/categories",
             "/admin/members", "/admin/reservations", "/admin/borrowings", "/admin/announcements",
-            "/admin/jsp-demo");
+            "/admin/jsp-demo", "/admin/jstl-demo");
 
     private final Set<String> checkedResources = new HashSet<>();
 
@@ -65,7 +65,7 @@ class SiteCrawlerWebTest {
         assertVisited(crawl(admin, "/admin/dashboard"), "/admin/dashboard", "/admin/books",
                 "/admin/categories", "/admin/members", "/admin/reservations",
                 "/admin/borrowings", "/admin/announcements", "/books/details", "/profile",
-                "/admin/jsp-demo", "/admin/el-demo", "/admin/bean-scope-demo");
+                "/admin/jsp-demo", "/admin/el-demo", "/admin/bean-scope-demo", "/admin/jstl-demo");
     }
 
     private static void assertVisited(Set<String> visited, String... paths) {

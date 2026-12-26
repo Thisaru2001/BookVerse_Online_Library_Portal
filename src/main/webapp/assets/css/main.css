@@ -570,6 +570,19 @@ label {
     margin: 0;
 }
 
+.alert a {
+    color: inherit;
+}
+
+.alert--info {
+    background: var(--ok-tint);
+    color: var(--ok);
+}
+
+main > .alert {
+    margin-bottom: 1.25rem;
+}
+
 .toast {
     position: fixed;
     top: 1rem;

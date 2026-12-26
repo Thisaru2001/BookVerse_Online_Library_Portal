@@ -9,7 +9,9 @@
             </t:emptyState>
         </c:when>
         <c:otherwise>
-            <p class="muted">An approved reservation is held for ${applicationScope.applicationInfo.holdDays} days. A closed reservation was either completed when you collected the book, or not collected in time.</p>
+            <p class="muted">
+                <c:import url="/WEB-INF/views/shared/library-rules.jsp"><c:param name="topic" value="reservations"/></c:import>
+            </p>
             <table class="card table">
                 <thead><tr><th scope="col">Book</th><th scope="col">Reserved</th><th scope="col">Status</th><th scope="col">Collect by</th><th scope="col">Action</th></tr></thead>
                 <tbody>

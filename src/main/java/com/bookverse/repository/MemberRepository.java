@@ -17,5 +17,8 @@ public interface MemberRepository extends CrudRepository<MemberBean> {
 
     List<MemberBean> findByIds(Collection<Integer> ids);
 
+    /** Returns the most recently created accounts, latest first. */
+    List<MemberBean> findNewest(int limit);
+
     boolean updatePasswordHash(int id, String passwordHash);
 }
