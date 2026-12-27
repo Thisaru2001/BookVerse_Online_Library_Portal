@@ -82,7 +82,8 @@ Settings are in `src/main/resources/application.properties`. A JVM system proper
 
 - **Database:** stored in `.bookverse` in the user's home directory and created on first start. Only one
   running application can use it at a time. To start afresh, stop the application and delete the folder.
-- **HTTPS:** see [HTTPS](docs/TECHNICAL_IMPLEMENTATION.md#https).
+- **HTTPS:** set `-Dbookverse.security.https=true` only where the portal is reached over HTTPS alone. Cookies are then
+  always `Secure`, so nobody can log in over plain HTTP.
 - **Library rules:** loan period, longest loan, reservation period and daily fine are the `library.*` settings.
   The longest loan (`library.loan.maxDays`, 60) must not be shorter than the usual one (`library.loan.days`, 14).
 - **Logs:** written to the console and to `logs/bookverse.log` in the Tomcat directory. With
@@ -96,20 +97,11 @@ Browser -> Filters -> Servlet -> Service -> Repository -> H2
                          `-> JSP view (EL, JSTL, custom tags) -> Browser
 ```
 
-Servlets read requests, services contain the rules, repositories contain the SQL, and JSP pages only display data. See
-the [project architecture](docs/PROJECT_ARCHITECTURE.md).
+Servlets read requests, services contain the rules, repositories contain the SQL, and JSP pages only display data.
 
 ## Documentation
 
-| Document | Content |
-| --- | --- |
-| [User guide](docs/USER_GUIDE.md) | Tasks of visitors, members and administrators |
-| [Project architecture](docs/PROJECT_ARCHITECTURE.md) | Layers, folders, request flow, [routes](docs/PROJECT_ARCHITECTURE.md#routes), design patterns |
-| [Database design](docs/DATABASE_DESIGN.md) | Tables, initialization, transactions, library rules |
-| [Technical implementation](docs/TECHNICAL_IMPLEMENTATION.md) | EL, standard actions, JSTL, custom tags, security |
-| [Assessment compliance](docs/ASSESSMENT_COMPLIANCE.md) | Each requirement with code and test |
-| [Testing report](docs/TESTING_REPORT.md) | Tests and results |
-| [Report outline](docs/REPORT_OUTLINE.md) | Chapters of the assessment report |
+The [user guide](docs/USER_GUIDE.md) explains the tasks of visitors, members and administrators.
 
 ## Tests
 
@@ -118,8 +110,7 @@ the [project architecture](docs/PROJECT_ARCHITECTURE.md).
 | Unit, repository, service and web tests | `.\mvnw.cmd clean test` |
 | All, with integration tests of the WAR on Tomcat 10.1 | `.\mvnw.cmd clean verify` |
 
-All tests use in-memory databases and never touch your data. The integration tests use port 18080. See the
-[testing report](docs/TESTING_REPORT.md).
+All tests use in-memory databases and never touch your data. The integration tests use port 18080.
 
 ## Known limitations
 
@@ -130,5 +121,5 @@ All tests use in-memory databases and never touch your data. The integration tes
 - The embedded database can be used by one running application at a time, and there is no migration tool for changes
   to the schema.
 - There are no emails, so members see decisions about reservations only in the portal.
-- The Front Controller and Business Delegate patterns are documented but not implemented, because the brief does not
-  require them. See [design patterns](docs/PROJECT_ARCHITECTURE.md#design-patterns).
+- The Front Controller and Business Delegate patterns are not implemented, because the brief does not
+  require them.
